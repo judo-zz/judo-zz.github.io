@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>テキーラカウンター</title>
+<meta name="description" content="人ごとにテキーラの杯数を数えるカウンター。名前のタイルをタップすると正の字が1画ずつ増えます。2〜10人、ショットの種類は4つまで。結果はコピーやXへのポストができます。">
+<meta name="theme-color" content="#263238">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="テキーラカウンター">
+<meta property="og:type" content="website">
+<meta property="og:title" content="テキーラカウンター">
+<meta property="og:description" content="人ごとにテキーラの杯数を数えるカウンター。名前のタイルをタップすると正の字が1画ずつ増えます。2〜10人、ショットの種類は4つまで。結果はコピーやXへのポストができます。">
+<meta property="og:url" content="https://nagopine.net/tequila-counter/">
+<meta property="og:image" content="https://nagopine.net/tequila-counter/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://nagopine.net/tequila-counter/ogp.png">
+<link rel="canonical" href="https://nagopine.net/tequila-counter/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='16' height='16' fill='%23d32f2f'/%3E%3Crect x='16' width='16' height='16' fill='%231976d2'/%3E%3Crect y='16' width='16' height='16' fill='%232e7d32'/%3E%3Crect x='16' y='16' width='16' height='16' fill='%237b1fa2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=M+PLUS+1p:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{/* レイアウト: 2010年代のフラットUI。影・枠・角丸・すき間なしのベタ塗りタイルが画面を等分し、タイル全体が+1ボタン。上は濃紺のアプリバー、下は文字だけのツールバー */
+  --bar:#263238;--chrome:#ffffff;--chrome-ink:#263238;--group:#efeff4;--hair:#d5d9dd;--muted:#5f6b73;--tint:#1976d2;--danger:#d32f2f;--on-danger:#ffffff;--switch-on:#2e9e5b;
+  --font-num:'Lato','Helvetica Neue','Hiragino Kaku Gothic ProN',sans-serif;
+  --font-body:'M PLUS 1p','Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;
+  color-scheme:light}
+:root[data-mode="dark"]{color-scheme:dark;
+  --bar:#0f1518;--chrome:#1b2327;--chrome-ink:#eceff1;--group:#11181b;--hair:#37474f;--muted:#9fb0b8;--tint:#64b5f6;--danger:#ef9a9a;--on-danger:#1b2327;--switch-on:#5cc98a}
+*{box-sizing:border-box}
+html,body{height:100%}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bar);color:var(--chrome-ink);font-family:var(--font-body);font-weight:400;line-height:1.4;overscroll-behavior:none}
+button,input{font:inherit;color:inherit}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;user-select:none;-webkit-user-select:none}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--tint);outline-offset:2px}
+.app{height:100%;display:flex;flex-direction:column}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<style>
+.bar{flex:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 16px 0;background:var(--bar);color:#fff}
+.bar h1{margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-size:clamp(15px,4.6vw,18px);line-height:1.3}
+.total{flex:none;display:flex;align-items:baseline;gap:5px;margin:0;padding:0 16px 6px;background:var(--bar);color:#fff;line-height:1.1}
+.total .lbl{font-size:12px;opacity:.75;margin-right:auto}
+.total .n{font-family:var(--font-num);font-weight:400;font-size:28px;font-variant-numeric:tabular-nums}
+.total .u{font-size:12px}
+.total .ml{font-size:11px;opacity:.75;margin-left:4px}
+@media (max-height:560px){.bar{min-height:36px}.total{padding-bottom:3px}.total .n{font-size:22px}}
+</style>
+<header class="bar">
+  <h1 id="title">テキーラカウンター</h1>
+</header>
+<p class="total" aria-live="polite">
+  <span class="lbl">合計</span>
+  <span class="n" id="total">0</span><span class="u">杯</span>
+  <span class="ml" id="ml">約0ml</span>
+</p>
+
+<style>
+.stage{position:relative;flex:1;min-height:0;display:flex}
+.lanes{flex:1;min-width:0;overflow-y:auto;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(46px,1fr);gap:0;scrollbar-width:none}
+.lanes::-webkit-scrollbar{display:none}
+.lane{container-type:size;position:relative;display:block;width:100%;min-width:0;padding:0;border:0;border-radius:0;overflow:hidden;text-align:left;background:var(--tile);color:#fff}
+.lane::after{content:'';position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .1s}
+.lane:active::after{opacity:.14}
+.lane:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+.in{height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:center;column-gap:12px;padding:0 16px}
+.who{grid-area:1/1;display:flex;align-items:center;gap:8px;min-width:0}
+.name{flex:0 1 auto;min-width:0;font-weight:700;font-size:clamp(15px,min(21cqh,7cqw),32px);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:none;flex:none;align-items:center;gap:3px;font-size:11px;font-weight:700;line-height:1;padding:3px 8px;border-radius:999px;background:#fff;color:var(--tile)}
+.chip svg{width:11px;height:11px;fill:var(--tile)}
+.lead .chip{display:inline-flex}
+.tally{grid-area:2/1;display:flex;align-items:center;gap:.24em;min-width:0;min-height:1em;overflow:hidden;margin-top:clamp(3px,4cqh,10px);font-size:clamp(16px,21cqh,34px);line-height:1}
+.tally .hint{font-size:12px;opacity:.8;white-space:nowrap}
+.sei{flex:none;width:1em;height:1em;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:square}
+.sei .draw{stroke-dasharray:1;animation:draw .22s ease-out}
+@keyframes draw{from{stroke-dashoffset:1}}
+.times{flex:none;font-family:var(--font-num);font-weight:700;font-size:.82em;margin-right:.25em}
+.cnt{grid-area:1/2/3/3;align-self:center;display:flex;align-items:baseline;gap:4px}
+.num{display:inline-block;font-family:var(--font-num);font-weight:400;font-size:clamp(34px,min(70cqh,32cqw),170px);line-height:1;font-variant-numeric:tabular-nums}
+.lane[data-d="2"] .num{font-size:clamp(34px,min(70cqh,28cqw),170px)}
+.lane[data-d="3"] .num{font-size:clamp(32px,min(70cqh,21cqw),170px)}
+.lane[data-d="4"] .num{font-size:clamp(28px,min(70cqh,16cqw),170px)}
+.num.tick{animation:tick .18s ease-out}
+@keyframes tick{from{transform:translateY(.14em);opacity:.4}}
+.unit{font-size:clamp(12px,14cqh,20px);font-weight:700;opacity:.9}
+/* 背の高いタイルでは名前と正の字を折り返してよい */
+@container (min-height:110px){.who{flex-wrap:wrap}.name{white-space:normal;overflow:visible;overflow-wrap:anywhere}.tally{flex-wrap:wrap;overflow:visible;row-gap:.2em}}
+/* 背の低いタイルでは「トップ」を王冠だけにする */
+@container (max-height:64px){.chip span{display:none}.chip{padding:3px 5px}}
+/* 列を増やして幅が狭くなったタイル: 名前の下に数字。正の字は省く */
+.narrow .in{grid-template-columns:minmax(0,1fr);padding:0 10px;row-gap:1px}
+.narrow .who{display:contents}
+.narrow .name{grid-area:1/1;font-size:clamp(13px,min(22cqh,10cqw),22px);white-space:nowrap;overflow:hidden}
+.narrow .chip span{display:none}
+.narrow .chip{grid-area:2/1;justify-self:start;align-self:center;padding:3px 5px}
+.narrow .tally{display:none}
+.narrow .cnt{grid-area:2/1;justify-self:end}
+.narrow .lane .num{font-size:clamp(26px,min(50cqh,38cqw),80px)}
+.narrow .lane[data-d="3"] .num{font-size:clamp(24px,min(50cqh,28cqw),80px)}
+.narrow .lane[data-d="4"] .num{font-size:clamp(22px,min(50cqh,22cqw),80px)}
+/* タップした場所から広がる波紋 */
+.rip{position:absolute;border-radius:50%;background:#fff;pointer-events:none;animation:rip .55s ease-out forwards}
+@keyframes rip{from{transform:scale(0);opacity:.32}to{transform:scale(1);opacity:0}}
+.more{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);height:34px;padding:0 16px;border-radius:999px;border:0;background:#fff;color:#263238;font-size:12px;font-weight:700;white-space:nowrap}
+.more[hidden]{display:none}
+/* 種類別の内訳: 形＋正の字（入りきらない時は形＋数字） */
+.bk{display:inline-flex;align-items:center;gap:.16em;flex:none;margin-right:.28em}
+.shp{flex:none;width:.6em;height:.6em;fill:#fff}
+.bn{font-family:var(--font-num);font-weight:700;font-size:.86em}
+</style>
+<div class="stage">
+  <main class="lanes" id="lanes" aria-label="カウント"></main>
+  <button type="button" class="more" id="more" hidden></button>
+</div>
+
+<style>
+.types{flex:none;display:flex;background:var(--chrome);border-top:1px solid var(--hair)}
+.types[hidden]{display:none}
+.types button{flex:1 1 0;min-width:0;height:46px;padding:0 4px;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:var(--muted);
+  display:grid;place-content:center;justify-items:center;line-height:1.2}
+.types button+button{border-left:1px solid var(--hair)}
+.types button[aria-checked="true"]{color:var(--tint);border-bottom-color:var(--tint);font-weight:700}
+.types button:active{background:var(--group)}
+.types .tn{display:flex;align-items:center;gap:4px;max-width:100%;min-width:0;font-size:12px;white-space:nowrap}
+.types .tn span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.types .shp{width:9px;height:9px;fill:currentColor}
+.types .tc{font-family:var(--font-num);font-size:13px}
+@media (max-height:560px){.types button{height:40px}}
+</style>
+<nav class="types" id="types" role="radiogroup" aria-label="タップで増やす種類" hidden></nav>
+
+<style>
+.dock{flex:none;display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--chrome);border-top:1px solid var(--hair)}
+.dock button{height:52px;padding:0 12px;border:0;border-radius:0;background:transparent;color:var(--tint);font-size:15px;line-height:1.2;display:grid;place-content:center;justify-items:center;min-width:0;white-space:nowrap}
+.dock button+button{border-left:1px solid var(--hair)}
+.dock button:active:not(:disabled){background:var(--group)}
+.dock button:disabled{color:var(--muted);opacity:.6}
+.dock .sub{font-size:11px;color:var(--muted);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock .sub:empty{display:none}
+.dock .cta{font-weight:700}
+@media (max-height:560px){.dock button{height:44px}}
+</style>
+<footer class="dock">
+  <button type="button" id="undo" disabled><span>1つ戻す</span><span class="sub" id="undo-sub"></span></button>
+  <button type="button" id="result">結果</button>
+  <button type="button" id="open">メンバー</button>
+</footer>
+
+</div>
+
+<style>
+#sheet,#res{position:fixed;inset:0;margin:0 auto;width:100%;max-width:640px;height:100%;max-height:none;border:0;padding:0;overflow-y:auto;color:var(--chrome-ink);background:var(--group)}
+#sheet[open],#res[open]{animation:sheet .22s ease-out}
+@keyframes sheet{from{transform:translateY(28px);opacity:0}}
+#sheet::backdrop,#res::backdrop{background:rgba(10,16,20,.6)}
+.sheet-head{position:sticky;top:0;z-index:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:48px;padding:0 6px;background:var(--chrome);border-bottom:1px solid var(--hair)}
+.sheet-head h2{grid-column:2;margin:0;font-size:17px;font-weight:700}
+.done{grid-column:3;justify-self:end;height:44px;padding:0 12px;border:0;background:transparent;color:var(--tint);font-size:16px;font-weight:700}
+.cap{margin:22px 16px 6px;font-size:12px;color:var(--muted)}
+.cap[hidden]{display:none}
+.foot{margin:8px 16px 0;font-size:12px;color:var(--muted)}
+.group{background:var(--chrome);border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.item{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:4px 12px 4px 16px}
+.item+.item,.row+.row{border-top:1px solid var(--hair)}
+.item .lbl{min-width:0}
+.ctl{display:flex;align-items:center;gap:8px}
+.step{flex:none;width:44px;height:40px;border:1px solid var(--tint);border-radius:6px;background:transparent;color:var(--tint);font-family:var(--font-num);font-size:24px;font-weight:400;line-height:1}
+.step:active:not(:disabled){background:var(--tint);color:var(--chrome)}
+.step:disabled{opacity:.3}
+.item output{min-width:54px;text-align:center;font-family:var(--font-num);font-weight:400;font-size:26px;font-variant-numeric:tabular-nums}
+.item output small{font-family:var(--font-body);font-size:13px;margin-left:2px}
+.row{display:grid;grid-template-columns:12px minmax(0,1fr) 44px 30px 44px;gap:8px;align-items:center;min-height:54px;padding:4px 12px 4px 16px}
+.row[hidden]{display:none}
+.row .sw{width:12px;height:28px;background:var(--tile)}
+.row input,.trow input{min-width:0;height:44px;padding:0 4px;font-size:16px;border:0;border-radius:0;background:transparent}
+.trow{display:grid;grid-template-columns:12px minmax(0,1fr);gap:8px;align-items:center;min-height:50px;padding:4px 12px 4px 16px;border-top:1px solid var(--hair)}
+.trow[hidden]{display:none}
+.trow .shp{width:12px;height:12px;fill:var(--chrome-ink)}
+.row input::placeholder,.trow input::placeholder{color:var(--muted)}
+.row output{text-align:center;font-family:var(--font-num);font-size:18px;font-variant-numeric:tabular-nums}
+.switch{flex:none;position:relative;width:52px;height:32px;border-radius:999px;border:0;background:var(--hair);padding:0;transition:background .15s}
+.switch::after{content:'';position:absolute;left:2px;top:2px;width:28px;height:28px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch[aria-checked="true"]{background:var(--switch-on)}
+.switch[aria-checked="true"]::after{transform:translateX(20px)}
+.reset{display:block;width:100%;min-height:52px;border:0;background:transparent;color:var(--danger);font-size:16px}
+.reset.armed{background:var(--danger);color:var(--on-danger);font-weight:700}
+.end{height:32px}
+.group[hidden]{display:none}
+.res-text{display:block;width:100%;min-height:200px;padding:12px 16px;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;font-size:15px;line-height:1.6;resize:none}
+.rowbtn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:0 16px;border:0;border-radius:0;background:transparent;color:var(--tint);font-size:16px;text-decoration:none}
+.rowbtn+.rowbtn{border-top:1px solid var(--hair)}
+.rowbtn:active{background:var(--group)}
+.foot.warn{color:var(--danger)}
+</style>
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <div class="sheet-head">
+    <h2 id="sheet-title">メンバー</h2>
+    <button type="button" class="done" id="close">完了</button>
+  </div>
+  <p class="cap">人数</p>
+  <div class="group">
+    <div class="item">
+      <span class="lbl" id="n-label">2〜10人</span>
+      <div class="ctl" role="group" aria-labelledby="n-label">
+        <button type="button" class="step" id="n-down" aria-label="1人減らす">−</button>
+        <output id="n-out" aria-live="polite">4<small>人</small></output>
+        <button type="button" class="step" id="n-up" aria-label="1人増やす">+</button>
+      </div>
+    </div>
+  </div>
+  <p class="foot">人数を減らすと、最後の人の名前と杯数は消えます（「1つ戻す」で元に戻せます）。</p>
+  <p class="cap">ショットの種類</p>
+  <div class="group">
+    <div class="item">
+      <span class="lbl" id="t-label">1〜4種類</span>
+      <div class="ctl" role="group" aria-labelledby="t-label">
+        <button type="button" class="step" id="t-down" aria-label="種類を1つ減らす">−</button>
+        <output id="t-out" aria-live="polite">1<small>種類</small></output>
+        <button type="button" class="step" id="t-up" aria-label="種類を1つ増やす">+</button>
+      </div>
+    </div>
+    <div id="trows"></div>
+  </div>
+  <p class="foot">2種類以上にすると、画面の下に種類の切り替えが出ます。選んでいる種類が、タップで増える種類です。種類を減らすと、最後の種類の名前と杯数は消えます（「1つ戻す」で元に戻せます）。</p>
+  <p class="cap" id="rows-cap">名前と杯数</p>
+  <div class="group" id="rows"></div>
+  <p class="foot">名前は12文字まで。右の −／+ で杯数を直せます。種類が2つ以上あるときは、選んでいる種類の杯数を直します。</p>
+  <p class="cap">表示</p>
+  <div class="group">
+    <div class="item">
+      <span class="lbl" id="mode-label">暗い店内モード</span>
+      <button type="button" class="switch" id="mode" role="switch" aria-checked="false" aria-labelledby="mode-label"></button>
+    </div>
+  </div>
+  <p class="foot">正の字は1画で1杯、5杯で1文字です。種類が2つ以上あるときは、丸・四角・三角・ひし形の印で種類を見分けます。合計のmlは1杯30mlで計算しています。</p>
+  <p class="cap">リセット</p>
+  <div class="group"><button type="button" class="reset" id="reset">全員0杯に戻す</button></div>
+  <p class="foot">リセットも「1つ戻す」で取り消せます。</p>
+  <div class="end"></div>
+</dialog>
+
+<dialog id="res" aria-labelledby="res-title">
+  <div class="sheet-head">
+    <h2 id="res-title">結果</h2>
+    <button type="button" class="done" id="res-close">完了</button>
+  </div>
+  <p class="cap">結果の文</p>
+  <div class="group"><textarea class="res-text" id="res-text" aria-label="結果の文" spellcheck="false"></textarea></div>
+  <p class="foot" id="res-count" aria-live="polite"></p>
+  <p class="cap" id="res-parts-cap">内訳</p>
+  <div class="group" id="res-parts-box">
+    <div class="item">
+      <span class="lbl" id="parts-label">種類ごとの杯数を入れる</span>
+      <button type="button" class="switch" id="res-parts" role="switch" aria-checked="true" aria-labelledby="parts-label"></button>
+    </div>
+  </div>
+  <p class="cap">送る</p>
+  <div class="group">
+    <button type="button" class="rowbtn" id="res-copy">コピー</button>
+    <a class="rowbtn" id="res-post" href="https://x.com/intent/tweet" target="_blank" rel="noopener">Xにポスト</a>
+  </div>
+  <p class="foot" id="res-note" aria-live="polite">文は上の欄で自由に直せます。「Xにポスト」はXの投稿画面を開くだけで、勝手には投稿しません。</p>
+  <div class="end"></div>
+</dialog>
+
+<script>
+(function(){
+  var MIN=2, MAX=10, TMAX=4, ML=30, NAME_MAX=12, TNAME_MAX=8, KEY='tequila-counter-v1', HKEY=KEY+'-hist', MKEY=KEY+'-mode', HIST_MAX=50;
+  /* 白文字が読める濃さのベタ色を、隣どうしの色相が離れる順に並べる */
+  var TILES=['#d32f2f','#1976d2','#2e7d32','#7b1fa2','#d23f12','#00796b','#c2185b','#3949ab','#a86400','#00838f'];
+  function clampN(v){ v=parseInt(v,10); if(isNaN(v)) v=4; return Math.min(MAX,Math.max(MIN,v)); }
+  function clampT(v){ v=parseInt(v,10); if(isNaN(v)) v=1; return Math.min(TMAX,Math.max(1,v)); }
+  function cleanName(v,max){ return String(v==null?'':v).slice(0,max||NAME_MAX); }
+  function cleanCount(v){ return Math.max(0,parseInt(v,10)||0); }
+  function sum(k){ return k[0]+k[1]+k[2]+k[3]; }
+  function cleanK(k,count,nTypes){
+    var out=[0,0,0,0], j;
+    if(Array.isArray(k)){ for(j=0;j<TMAX;j++) out[j]=cleanCount(k[j]); }
+    else out[0]=cleanCount(count);
+    for(j=nTypes;j<TMAX;j++) out[j]=0;
+    return out;
+  }
+
+  /* 保存の形: people[i].k が種類ごとの杯数、count はその合計（以前の保存は count だけ） */
+  function load(){
+    var s={n:4,people:[],types:[''],sel:0}, i;
+    for(i=0;i<MAX;i++) s.people.push({name:'',count:0,k:[0,0,0,0]});
+    try{
+      var raw=JSON.parse(localStorage.getItem(KEY));
+      if(raw && Array.isArray(raw.people)){
+        s.n=clampN(raw.n);
+        if(Array.isArray(raw.types) && raw.types.length) s.types=raw.types.slice(0,TMAX).map(function(t){ return cleanName(t,TNAME_MAX); });
+        s.sel=Math.min(s.types.length-1,Math.max(0,parseInt(raw.sel,10)||0));
+        raw.people.slice(0,MAX).forEach(function(p,i){
+          if(!p) return;
+          s.people[i].name=cleanName(p.name);
+          s.people[i].k=cleanK(p.k,p.count,s.types.length);
+          s.people[i].count=sum(s.people[i].k);
+        });
+      }
+    }catch(e){}
+    return s;
+  }
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
+  function loadHist(){
+    try{
+      var raw=JSON.parse(localStorage.getItem(HKEY));
+      if(Array.isArray(raw)) return raw.filter(function(h){ return h && typeof h==='object'; }).slice(-HIST_MAX);
+    }catch(e){}
+    return [];
+  }
+  function saveHist(){ try{ localStorage.setItem(HKEY,JSON.stringify(hist)); }catch(e){} }
+  function pushHist(h){ hist.push(h); if(hist.length>HIST_MAX) hist.shift(); saveHist(); }
+
+  var state=load(), hist=loadHist();
+  var $=function(id){ return document.getElementById(id); };
+  var lanesBox=$('lanes'), rowsBox=$('rows'), trowsBox=$('trows'), typesBox=$('types'), sheet=$('sheet'), more=$('more');
+  var lanes=[], rows=[], trows=[], segs=[];
+  var calm=false;
+  try{ calm=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+
+  function multi(){ return state.types.length>1; }
+  function label(i){ var n=state.people[i].name.trim(); return n || (i+1)+'人目'; }
+  function tdefault(t){ return t===0?'テキーラ':'種類'+(t+1); }
+  function tlabel(t){ var n=(state.types[t]||'').trim(); return n || tdefault(t); }
+  function el(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+
+  /* 暗い店内モード */
+  var modeBtn=$('mode');
+  function setMode(dark,keep){
+    if(dark) document.documentElement.setAttribute('data-mode','dark'); else document.documentElement.removeAttribute('data-mode');
+    modeBtn.setAttribute('aria-checked', dark?'true':'false');
+    if(keep){ try{ localStorage.setItem(MKEY, dark?'dark':'light'); }catch(e){} }
+  }
+  (function(){ var m=null; try{ m=localStorage.getItem(MKEY); }catch(e){} setMode(m==='dark',false); })();
+  modeBtn.addEventListener('click',function(){ setMode(modeBtn.getAttribute('aria-checked')!=='true',true); });
+
+  var CROWN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18l1.5-11-5.5 4.5L12 5l-5 7.5L1.5 8z"/></svg>';
+  /* 種類は色でなく形で見分ける（タイルの色は人のもの）: 丸・四角・三角・ひし形 */
+  var SHAPES=['<circle cx="12" cy="12" r="9.5"/>','<rect x="3.5" y="3.5" width="17" height="17"/>','<path d="M12 2.5 22.5 21h-21z"/>','<path d="M12 1.5 22.5 12 12 22.5 1.5 12z"/>'];
+  function shape(t){ return '<svg class="shp" viewBox="0 0 24 24" aria-hidden="true">'+SHAPES[t]+'</svg>'; }
+  /* 正の字: 書き順どおりの5画。1画=1杯 */
+  var STROKES=['M4 4.5H20','M12 4.5V19.5','M12 12H19','M6.5 12V19.5','M3 19.5H21'];
+  function sei(k,draw){
+    var h='<svg class="sei" viewBox="0 0 24 24">';
+    for(var j=0;j<k;j++) h+='<path d="'+STROKES[j]+'" pathLength="1"'+(draw&&j===k-1?' class="draw"':'')+'/>';
+    return h+'</svg>';
+  }
+  function seiRun(c,draw){
+    var full=Math.floor(c/5), rem=c%5, h='', j;
+    for(j=0;j<full;j++) h+=sei(5,draw&&rem===0&&j===full-1);
+    if(rem) h+=sei(rem,draw);
+    return h;
+  }
+  /* 1種類: 正の字（入りきらない時だけ「正×個数」）。複数種類: 形＋正の字を種類ごとに（入りきらない時は形＋数字） */
+  function tallyHTML(k,drawT,hint,packed){
+    if(sum(k)===0) return hint?'<span class="hint">タップで1杯</span>':'';
+    var h='', t, c;
+    if(!multi()){
+      c=k[0]; var full=Math.floor(c/5), rem=c%5, draw=drawT===0;
+      if(!(packed && full>1)) return seiRun(c,draw);
+      h=sei(5,draw&&rem===0)+'<span class="times">×'+full+'</span>';
+      if(rem) h+=sei(rem,draw);
+      return h;
+    }
+    for(t=0;t<state.types.length;t++){
+      c=k[t]; if(!c) continue;
+      h+='<span class="bk">'+shape(t)+(packed?'<span class="bn">'+c+'</span>':seiRun(c,drawT===t))+'</span>';
+    }
+    return h;
+  }
+
+  function ripple(root,ev){
+    if(calm) return;
+    var r=root.getBoundingClientRect(), keyb=!ev || (ev.clientX===0 && ev.clientY===0);
+    var x=keyb? r.width/2 : ev.clientX-r.left, y=keyb? r.height/2 : ev.clientY-r.top;
+    var d=2*Math.max(Math.hypot(x,y),Math.hypot(r.width-x,y),Math.hypot(x,r.height-y),Math.hypot(r.width-x,r.height-y));
+    var f=el('span','rip');
+    f.style.width=f.style.height=d+'px'; f.style.left=(x-d/2)+'px'; f.style.top=(y-d/2)+'px';
+    f.addEventListener('animationend',function(e){ e.currentTarget.remove(); });
+    root.appendChild(f);
+  }
+
+  function buildLanes(){
+    lanesBox.textContent=''; lanes=[];
+    for(var i=0;i<state.n;i++){ (function(i){
+      var b=el('button','lane'), inn=el('span','in'), who=el('span','who'), name=el('span','name'), chip=el('span','chip'),
+          tally=el('span','tally'), cnt=el('span','cnt'), num=el('span','num'), unit=el('span','unit','杯');
+      b.type='button'; b.style.setProperty('--tile',TILES[i]); tally.setAttribute('aria-hidden','true');
+      chip.innerHTML=CROWN+'<span>トップ</span>';
+      who.appendChild(name); who.appendChild(chip); cnt.appendChild(num); cnt.appendChild(unit);
+      inn.appendChild(who); inn.appendChild(tally); inn.appendChild(cnt); b.appendChild(inn);
+      b.addEventListener('click',function(ev){ ripple(b,ev); change(i,1,true); });
+      lanesBox.appendChild(b);
+      lanes.push({root:b,who:who,name:name,tally:tally,cnt:cnt,num:num,tKey:null,nKey:null,dirtyT:true,dirtyN:true,drawT:-1,hint:false});
+    })(i); }
+  }
+
+  function buildRows(){
+    for(var i=0;i<MAX;i++){ (function(i){
+      var row=el('div','row'), sw=el('span','sw'), inp=el('input'), minus=el('button','step','−'), out=el('output'), plus=el('button','step','+');
+      sw.style.setProperty('--tile',TILES[i]);
+      inp.type='text'; inp.id='name-'+i; inp.maxLength=NAME_MAX; inp.autocomplete='off';
+      inp.placeholder=(i+1)+'人目の名前'; inp.value=state.people[i].name;
+      inp.setAttribute('aria-label',(i+1)+'人目の名前'); inp.setAttribute('enterkeyhint','done');
+      inp.addEventListener('input',function(){ state.people[i].name=cleanName(inp.value); save(); refresh(-1,-1); });
+      inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); inp.blur(); } });
+      minus.type='button'; plus.type='button'; out.id='count-'+i;
+      minus.addEventListener('click',function(){ change(i,-1,true); });
+      plus.addEventListener('click',function(){ change(i,1,true); });
+      row.appendChild(sw); row.appendChild(inp); row.appendChild(minus); row.appendChild(out); row.appendChild(plus);
+      rowsBox.appendChild(row); rows.push({root:row,inp:inp,minus:minus,out:out,plus:plus});
+    })(i); }
+  }
+
+  /* 設定画面の種類の行（最大4つ） */
+  function buildTRows(){
+    for(var t=0;t<TMAX;t++){ (function(t){
+      var row=el('div','trow'), inp=el('input');
+      row.innerHTML=shape(t);
+      inp.type='text'; inp.id='type-'+t; inp.maxLength=TNAME_MAX; inp.autocomplete='off';
+      inp.placeholder=tdefault(t); inp.value=state.types[t]||'';
+      inp.setAttribute('aria-label',(t+1)+'つ目の種類の名前'); inp.setAttribute('enterkeyhint','done');
+      inp.addEventListener('input',function(){ if(t<state.types.length){ state.types[t]=cleanName(inp.value,TNAME_MAX); save(); refresh(-1,-1); } });
+      inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); inp.blur(); } });
+      row.appendChild(inp); trowsBox.appendChild(row); trows.push({root:row,inp:inp});
+    })(t); }
+  }
+
+  /* 画面下の種類の切り替え（2種類以上の時だけ出る）。選んでいる種類が、タップで増える種類 */
+  function buildTypes(){
+    typesBox.textContent=''; segs=[];
+    typesBox.hidden=!multi();
+    if(!multi()) return;
+    for(var t=0;t<state.types.length;t++){ (function(t){
+      var b=el('button'), tn=el('span','tn'), nm=el('span'), tc=el('span','tc');
+      b.type='button'; b.setAttribute('role','radio');
+      tn.innerHTML=shape(t); tn.appendChild(nm); b.appendChild(tn); b.appendChild(tc);
+      b.addEventListener('click',function(){ state.sel=t; save(); refresh(-1,-1); });
+      typesBox.appendChild(b); segs.push({root:b,name:nm,cnt:tc});
+    })(t); }
+  }
+
+  /* 入りきらない時は列を増やす。広い画面では最初から2列 */
+  function layout(){
+    var W=lanesBox.clientWidth, H=lanesBox.clientHeight;
+    if(!(W>0)) return;
+    var n=state.n;
+    var maxC=Math.max(1,Math.min(5,n,Math.floor(W/140)));
+    function laneW(c){ return W/c; }
+    function minH(c){ return laneW(c)<=234?54:(n>=8?44:46); }
+    function need(c){ return Math.ceil(n/c)*minH(c); }
+    var c=Math.min(maxC,(W>=700&&n>=4)?2:1);
+    while(c<maxC && need(c)>H) c++;
+    lanesBox.style.gridTemplateColumns='repeat('+c+',minmax(0,1fr))';
+    lanesBox.style.gridAutoRows='minmax('+minH(c)+'px,1fr)';
+    lanesBox.classList.toggle('narrow', laneW(c)<=234);
+    fitAll(true); cue();
+  }
+
+  /* 名前・正の字・数字がタイルの上下からはみ出していないか */
+  function spill(k){
+    var r=k.root.getBoundingClientRect(), nm=k.name.getBoundingClientRect(), w=k.who.getBoundingClientRect(), t=k.tally.getBoundingClientRect(), c=k.cnt.getBoundingClientRect();
+    var top=Math.min(nm.top, w.height?w.top:nm.top), bottom=Math.max(nm.bottom, c.bottom, t.height?t.bottom:0, w.height?w.bottom:0);
+    return top<r.top+3 || bottom>r.bottom-3;
+  }
+  function over(k){ return k.name.scrollWidth>k.name.clientWidth+1 || spill(k); }
+  function fitAll(force){
+    for(var i=0;i<lanes.length;i++){
+      var k=lanes[i], kk=state.people[i].k;
+      if(force||k.dirtyT||k.dirtyN) k.name.style.fontSize='';
+      if(force||k.dirtyT){
+        k.tally.style.fontSize='';
+        k.tally.innerHTML=tallyHTML(kk,k.drawT,k.hint,false);
+        if(k.tally.scrollWidth>k.tally.clientWidth+1 || k.tally.scrollHeight>k.tally.clientHeight+1 || spill(k)){
+          k.tally.innerHTML=tallyHTML(kk,k.drawT,k.hint,true);
+          /* まとめても横に入りきらない時（3桁×4種類など）は内訳の文字を縮める */
+          var tf=parseFloat(getComputedStyle(k.tally).fontSize)||16, tg=0;
+          while(tf>9 && tg++<24 && k.tally.scrollWidth>k.tally.clientWidth+1){ tf-=1; k.tally.style.fontSize=tf+'px'; }
+        }
+      }
+      if(force||k.dirtyT||k.dirtyN){
+        var fs=parseFloat(getComputedStyle(k.name).fontSize)||15, guard=0;
+        while(fs>10 && guard++<24 && over(k)){ fs-=1; k.name.style.fontSize=fs+'px'; }
+      }
+      k.dirtyT=k.dirtyN=false; k.drawT=-1;
+    }
+  }
+  function cue(){
+    var box=lanesBox.getBoundingClientRect(), hidden=0;
+    for(var i=0;i<lanes.length;i++) if(lanes[i].root.getBoundingClientRect().bottom>box.bottom+1) hidden++;
+    more.hidden=hidden===0;
+    if(hidden) more.textContent='あと'+hidden+'人 ↓';
+  }
+  more.addEventListener('click',function(){
+    try{ lanesBox.scrollBy({top:lanesBox.clientHeight*.8,behavior:calm?'auto':'smooth'}); }catch(e){ lanesBox.scrollTop+=lanesBox.clientHeight*.8; }
+  });
+  lanesBox.addEventListener('scroll',cue,{passive:true});
+
+  function refresh(drawI,drawT){
+    var total=0, max=0, tops=0, i, t, c, m=multi(), sel=state.sel, nT=state.types.length, perType=[0,0,0,0];
+    for(i=0;i<state.n;i++){
+      c=state.people[i].count; total+=c; if(c>max) max=c;
+      for(t=0;t<nT;t++) perType[t]+=state.people[i].k[t];
+    }
+    for(i=0;i<state.n;i++) if(state.people[i].count===max) tops++;
+    var showLead = max>0 && tops<state.n;
+    for(i=0;i<lanes.length;i++){
+      var p=state.people[i], k=lanes[i], nm=label(i), lead=showLead&&p.count===max, digits=String(p.count).length;
+      var tKey=p.k.join(',')+'|'+(total===0)+'|'+nT, nKey=nm+'|'+lead+'|'+digits;
+      k.name.textContent=nm; k.num.textContent=String(p.count);
+      k.root.setAttribute('data-d',String(Math.min(4,digits)));
+      k.root.classList.toggle('lead',lead);
+      var parts='';
+      if(m){ for(t=0;t<nT;t++) if(p.k[t]) parts+=(parts?'、':'')+tlabel(t)+p.k[t]; }
+      k.root.setAttribute('aria-label', nm+'：'+p.count+'杯'+(parts?'（'+parts+'）':'')+(lead?'（トップ）':'')+'。タップで'+(m?tlabel(sel)+'を':'')+'1杯追加');
+      if(k.tKey!==tKey){ k.tKey=tKey; k.dirtyT=true; k.drawT=(i===drawI?drawT:-1); k.hint=total===0; }
+      if(k.nKey!==nKey){ k.nKey=nKey; k.dirtyN=true; }
+    }
+    fitAll(false);
+    for(i=0;i<segs.length;i++){
+      segs[i].root.setAttribute('aria-checked', i===sel?'true':'false');
+      segs[i].name.textContent=tlabel(i);
+      segs[i].cnt.textContent=perType[i]+'杯';
+      segs[i].name.style.fontSize='';
+      var sf=12, sg=0;
+      while(sf>9 && sg++<4 && segs[i].name.scrollWidth>segs[i].name.clientWidth+1){ sf-=1; segs[i].name.style.fontSize=sf+'px'; }
+    }
+    for(i=0;i<MAX;i++){
+      var r=rows[i], q=state.people[i], n2=label(i), shown=m?q.k[sel]:q.count, what=m?tlabel(sel)+'を':'';
+      r.root.hidden = i>=state.n;
+      r.out.textContent=String(shown);
+      r.minus.disabled=shown===0;
+      r.minus.setAttribute('aria-label', n2+'の'+what+'1杯減らす');
+      r.plus.setAttribute('aria-label', n2+'に'+what+'1杯足す');
+    }
+    for(t=0;t<TMAX;t++) trows[t].root.hidden = t>=nT;
+    $('rows-cap').textContent = m ? '名前と杯数（'+tlabel(sel)+'）' : '名前と杯数';
+    $('total').textContent=String(total);
+    $('ml').textContent='約'+(total*ML).toLocaleString('ja-JP')+'ml';
+    $('n-out').firstChild.nodeValue=String(state.n);
+    $('n-down').disabled=state.n<=MIN;
+    $('n-up').disabled=state.n>=MAX;
+    $('t-out').firstChild.nodeValue=String(nT);
+    $('t-down').disabled=nT<=1;
+    $('t-up').disabled=nT>=TMAX;
+    var last=hist[hist.length-1], undo=$('undo'), sub='';
+    if(last){
+      if(last.r||last.rk) sub='リセット';
+      else if(last.p) sub='人数の変更';
+      else if(last.tk) sub='種類の変更';
+      else if(state.people[last.i]) sub=label(last.i)+(m?' '+tlabel(Math.min(nT-1,last.t||0)):'')+(last.d>0?' +1':' −1');
+    }
+    undo.disabled=!last;
+    $('undo-sub').textContent=sub;
+    var anyName=state.people.some(function(p){ return p.name.trim(); }), open=$('open');
+    open.textContent = anyName ? 'メンバー' : '名前を入れる';
+    open.classList.toggle('cta', !anyName);
+  }
+
+  function change(i,d,record,t){
+    var p=state.people[i];
+    if(t==null) t=multi()?state.sel:0;
+    if(!p || t>=state.types.length || p.k[t]+d<0) return;
+    p.k[t]+=d; p.count=sum(p.k);
+    if(record) pushHist({i:i,d:d,t:t});
+    save(); refresh(d>0?i:-1, d>0?t:-1);
+    var k=lanes[i];
+    if(d>0 && k){
+      k.num.classList.remove('tick'); void k.num.offsetWidth; k.num.classList.add('tick');
+      try{ if(navigator.vibrate) navigator.vibrate(12); }catch(e){}
+    }
+  }
+
+  function rebuild(){ buildLanes(); buildTypes(); refresh(-1,-1); layout(); }
+
+  $('undo').addEventListener('click',function(){
+    var h=hist.pop(); saveHist();
+    if(!h){ refresh(-1,-1); return; }
+    var nT=state.types.length, idx;
+    if(Array.isArray(h.rk)||Array.isArray(h.r)){
+      for(var i=0;i<MAX;i++){
+        var p=state.people[i];
+        p.k = h.rk ? cleanK(h.rk[i],0,nT) : cleanK(null,h.r[i],nT);
+        p.count=sum(p.k);
+      }
+      save(); refresh(-1,-1);
+    }else if(h.p){
+      idx=clampN(h.n)-1;
+      var k=cleanK(h.p.k,h.p.count,nT);
+      state.people[idx]={name:cleanName(h.p.name),count:sum(k),k:k};
+      rows[idx].inp.value=state.people[idx].name;
+      state.n=clampN(h.n); save(); rebuild();
+    }else if(Array.isArray(h.tk)){
+      idx=clampT(h.tn)-1;
+      while(state.types.length<idx+1) state.types.push('');
+      state.types[idx]=cleanName(h.tname,TNAME_MAX);
+      trows[idx].inp.value=state.types[idx];
+      state.people.forEach(function(p,i){ p.k[idx]=cleanCount(h.tk[i]); p.count=sum(p.k); });
+      save(); rebuild();
+    }else if((h.d===1||h.d===-1) && state.people[h.i] && h.i<state.n){
+      change(h.i,-h.d,false,Math.min(nT-1,h.t||0));
+    }else refresh(-1,-1);
+  });
+
+  /* 減らす時は最後の人を消して履歴に残す（1つ戻すで復元）。増やす時は空の枠を足す */
+  function setN(v){
+    v=clampN(v); if(v===state.n) return;
+    if(v<state.n){
+      var idx=state.n-1, p=state.people[idx];
+      pushHist({n:state.n,p:{name:p.name,count:p.count,k:p.k.slice()}});
+      state.people[idx]={name:'',count:0,k:[0,0,0,0]}; rows[idx].inp.value='';
+    }else{
+      hist=hist.filter(function(h){ return !h.p && !(typeof h.i==='number' && h.i>=state.n); }); saveHist();
+    }
+    state.n=v; save(); rebuild();
+  }
+  $('n-down').addEventListener('click',function(){ setN(state.n-1); });
+  $('n-up').addEventListener('click',function(){ setN(state.n+1); });
+
+  /* 種類も同じ決まり: 減らす時は最後の種類の名前と杯数を消して履歴に残す */
+  function setT(v){
+    v=clampT(v); var len=state.types.length; if(v===len) return;
+    if(v<len){
+      var idx=len-1;
+      pushHist({tn:len,tname:state.types[idx],tk:state.people.map(function(p){ return p.k[idx]; })});
+      state.people.forEach(function(p){ p.k[idx]=0; p.count=sum(p.k); });
+      state.types.pop(); trows[idx].inp.value='';
+      if(state.sel>=v) state.sel=v-1;
+    }else{
+      hist=hist.filter(function(h){ return !h.tk && !(typeof h.t==='number' && h.t>=len); }); saveHist();
+      state.types.push('');
+    }
+    save(); rebuild();
+  }
+  $('t-down').addEventListener('click',function(){ setT(state.types.length-1); });
+  $('t-up').addEventListener('click',function(){ setT(state.types.length+1); });
+
+  $('open').addEventListener('click',function(){
+    try{ sheet.showModal(); }catch(e){ sheet.setAttribute('open',''); }
+  });
+  $('close').addEventListener('click',function(){
+    try{ sheet.close(); }catch(e){ sheet.removeAttribute('open'); }
+  });
+  sheet.addEventListener('close',function(){ disarm(); layout(); });
+
+  var resetBtn=$('reset'), armTimer=null;
+  function disarm(){ clearTimeout(armTimer); armTimer=null; resetBtn.classList.remove('armed'); resetBtn.textContent='全員0杯に戻す'; }
+  resetBtn.addEventListener('click',function(){
+    if(!armTimer){
+      resetBtn.classList.add('armed'); resetBtn.textContent='もう一度押すとリセット';
+      armTimer=setTimeout(disarm,3500); return;
+    }
+    if(state.people.some(function(p){ return p.count>0; })) pushHist({rk:state.people.map(function(p){ return p.k.slice(); })});
+    state.people.forEach(function(p){ p.k=[0,0,0,0]; p.count=0; });
+    save(); disarm(); refresh(-1,-1);
+  });
+
+  /* 結果: 杯数の多い順の文を作り、コピーするかXの投稿画面に渡す */
+  var res=$('res'), resText=$('res-text'), resParts=$('res-parts'), resCopy=$('res-copy'), resNote=$('res-note'), copyTimer=null;
+  var NOTE=resNote.textContent, SHARE_URL='';
+  /* 自分のサーバーに置いた時だけ、ポストにこのページのURLを付ける（プレビュー枠の中では付けない） */
+  try{ if(window.self===window.top && /^https?:$/.test(location.protocol)) SHARE_URL=location.origin+location.pathname; }catch(e){}
+  /* Xの数え方: 全角などは2、半角英数などは1 */
+  function xLen(s){
+    var n=0;
+    for(var i=0;i<s.length;i++){
+      var c=s.codePointAt(i); if(c>0xffff) i++;
+      n += (c<=0x10ff || (c>=0x2000&&c<=0x200d) || (c>=0x2010&&c<=0x201f) || (c>=0x2032&&c<=0x2037)) ? 1 : 2;
+    }
+    return n;
+  }
+  function resultText(){
+    var m=multi(), parts=m && resParts.getAttribute('aria-checked')==='true', order=[], total=0, i, t;
+    for(i=0;i<state.n;i++){ order.push(i); total+=state.people[i].count; }
+    order.sort(function(a,b){ return state.people[b].count-state.people[a].count || a-b; });
+    var lines=['テキーラカウンターの結果'];
+    order.forEach(function(i){
+      var p=state.people[i], line=label(i)+' '+p.count+'杯', bits=[];
+      if(parts && p.count>0){
+        for(t=0;t<state.types.length;t++) if(p.k[t]) bits.push(tlabel(t)+p.k[t]);
+        line+='（'+bits.join('／')+'）';
+      }
+      lines.push(line);
+    });
+    lines.push('合計 '+total+'杯（約'+(total*ML).toLocaleString('ja-JP')+'ml）');
+    lines.push('#テキーラカウンター');
+    return lines.join('\n');
+  }
+  function syncRes(){
+    var text=resText.value, len=xLen(text)+(SHARE_URL?24:0), cnt=$('res-count');
+    cnt.textContent='Xの文字数（目安）'+len+' / 280'+(len>280?'　上限を超えています。文を短くしてください。':'');
+    cnt.classList.toggle('warn',len>280);
+    $('res-post').href='https://x.com/intent/tweet?text='+encodeURIComponent(text)+(SHARE_URL?'&url='+encodeURIComponent(SHARE_URL):'');
+    resText.style.height='auto'; resText.style.height=Math.max(200,resText.scrollHeight+2)+'px';
+  }
+  function fillRes(){ resText.value=resultText(); syncRes(); }
+  $('result').addEventListener('click',function(){
+    var m=multi(); $('res-parts-box').hidden=!m; $('res-parts-cap').hidden=!m;
+    resNote.textContent=NOTE; resCopy.textContent='コピー'; fillRes();
+    try{ res.showModal(); }catch(e){ res.setAttribute('open',''); }
+    syncRes();
+  });
+  $('res-close').addEventListener('click',function(){ try{ res.close(); }catch(e){ res.removeAttribute('open'); } });
+  resText.addEventListener('input',syncRes);
+  resParts.addEventListener('click',function(){ resParts.setAttribute('aria-checked', resParts.getAttribute('aria-checked')==='true'?'false':'true'); fillRes(); });
+  function copied(ok){
+    clearTimeout(copyTimer);
+    if(ok){ resCopy.textContent='コピーしました'; copyTimer=setTimeout(function(){ resCopy.textContent='コピー'; },1800); }
+    else{ resText.focus(); resText.select(); resNote.textContent='コピーできませんでした。上の文を選択した状態にしたので、長押し（または右クリック）からコピーしてください。'; }
+  }
+  resCopy.addEventListener('click',function(){
+    var text=resText.value, done=false;
+    function fallback(){
+      var ok=false;
+      try{ resText.focus(); resText.select(); ok=document.execCommand('copy'); }catch(e){}
+      copied(ok);
+    }
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){ copied(true); },fallback); done=true;
+      }
+    }catch(e){}
+    if(!done) fallback();
+  });
+
+  buildRows(); buildTRows(); buildLanes(); buildTypes(); refresh(-1,-1); layout();
+  if(window.ResizeObserver){ new ResizeObserver(function(){ layout(); }).observe(lanesBox); }
+  else window.addEventListener('resize',layout);
+  /* 文字の幅はフォントの読み込みで変わるので、読み込みのたびに収まりを測り直す */
+  function refit(){ fitAll(true); cue(); }
+  if(document.fonts){
+    if(document.fonts.ready) document.fonts.ready.then(refit);
+    if(document.fonts.addEventListener) document.fonts.addEventListener('loadingdone',refit);
+  }
+
+  /* タイトルは、横に並ぶ共有ボタンなどの分だけ狭くなる。入りきらない時は文字を縮める */
+  var titleEl=document.getElementById('title'), titleW=-1;
+  function fitTitle(force){
+    if(!titleEl) return;
+    var w=titleEl.clientWidth; if(!force && w===titleW) return; titleW=w;
+    titleEl.style.fontSize='';
+    var fs=parseFloat(getComputedStyle(titleEl).fontSize)||16, g=0;
+    while(fs>11 && g++<12 && titleEl.scrollWidth>titleEl.clientWidth+1){ fs-=1; titleEl.style.fontSize=fs+'px'; }
+  }
+  fitTitle(true);
+  if(window.ResizeObserver) new ResizeObserver(function(){ fitTitle(false); }).observe(titleEl);
+  else window.addEventListener('resize',function(){ fitTitle(true); });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ fitTitle(true); });
+})();
+</script>
+</body>
+</html>
