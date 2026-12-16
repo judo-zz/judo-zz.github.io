@@ -21,7 +21,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='16' height='16' fill='%23d32f2f'/%3E%3Crect x='16' width='16' height='16' fill='%231976d2'/%3E%3Crect y='16' width='16' height='16' fill='%232e7d32'/%3E%3Crect x='16' y='16' width='16' height='16' fill='%237b1fa2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Lato:wght@400;700&family=M+PLUS+1p:wght@400;700&family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Lato:wght@400;700&family=M+PLUS+1p:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{/* レイアウト: 2010年代のフラットUI。影・枠・角丸・すき間なしのベタ塗りタイルが画面を等分し、タイル全体が+1ボタン。上は濃紺のアプリバー、下は文字だけのツールバー */
   --bar:#263238;--chrome:#ffffff;--chrome-ink:#263238;--group:#efeff4;--hair:#d5d9dd;--muted:#5f6b73;--tint:#1976d2;--danger:#d32f2f;--on-danger:#ffffff;--switch-on:#2e9e5b;
@@ -43,7 +43,7 @@ button:disabled{cursor:default}
 </style>
 <script>
 /* 保存してある見た目を、最初の描画の前に当てる（読み込み直後に一瞬フラットが見えるのを防ぐ） */
-try{var t=localStorage.getItem('tequila-counter-v1-theme');if(t==='kawaii'||t==='dopa')document.documentElement.setAttribute('data-theme',t);
+try{var t=localStorage.getItem('tequila-counter-v1-theme');if(t==='dopa')document.documentElement.setAttribute('data-theme',t);
 if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentElement.setAttribute('data-mode','dark');}catch(e){}
 </script>
 </head>
@@ -150,6 +150,7 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
 @media (max-height:560px){.types button{height:40px}}
 </style>
 <nav class="types" id="types" role="radiogroup" aria-label="タップで増やす種類" hidden></nav>
+<button type="button" class="gamebtn" id="game-open" hidden>だれが飲む？ ゲーム</button>
 
 <style>
 .dock{flex:none;display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--chrome);border-top:1px solid var(--hair)}
@@ -171,10 +172,10 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
 </div>
 
 <style>
-#sheet,#res{position:fixed;inset:0;margin:0 auto;width:100%;max-width:640px;height:100%;max-height:none;border:0;padding:0;overflow-y:auto;color:var(--chrome-ink);background:var(--group)}
-#sheet[open],#res[open]{animation:sheet .22s ease-out}
+#sheet,#res,#game{position:fixed;inset:0;margin:0 auto;width:100%;max-width:640px;height:100%;max-height:none;border:0;padding:0;overflow-y:auto;color:var(--chrome-ink);background:var(--group)}
+#sheet[open],#res[open],#game[open]{animation:sheet .22s ease-out}
 @keyframes sheet{from{transform:translateY(28px);opacity:0}}
-#sheet::backdrop,#res::backdrop{background:rgba(10,16,20,.6)}
+#sheet::backdrop,#res::backdrop,#game::backdrop{background:rgba(10,16,20,.6)}
 .sheet-head{position:sticky;top:0;z-index:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:48px;padding:0 6px;background:var(--chrome);border-bottom:1px solid var(--hair)}
 .sheet-head h2{grid-column:2;margin:0;font-size:17px;font-weight:700}
 .done{grid-column:3;justify-self:end;height:44px;padding:0 12px;border:0;background:transparent;color:var(--tint);font-size:16px;font-weight:700}
@@ -264,7 +265,6 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
   <div class="group">
     <div class="seg" id="themes" role="radiogroup" aria-labelledby="themes-cap">
       <button type="button" role="radio" data-t="flat" aria-checked="true">フラット</button>
-      <button type="button" role="radio" data-t="kawaii" aria-checked="false">カワイイ</button>
       <button type="button" role="radio" data-t="dopa" aria-checked="false">ドパドパ</button>
     </div>
     <div class="item" id="mode-item">
@@ -272,9 +272,9 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
       <button type="button" class="switch" id="mode" role="switch" aria-checked="false" aria-labelledby="mode-label"></button>
     </div>
   </div>
-  <p class="foot">数え方や記録はどの見た目でも同じです。ドパドパは光る演出が入り、全員の合計が10杯、15杯、20杯…と5杯増えるごとにお祝いします（端末の「視差効果を減らす」設定がオンの時は、動く演出を止めます）。音は出ません。</p>
+  <p class="foot">数え方や記録はどの見た目でも同じです。ドパドパは光る演出が入り、全員の合計が10杯、15杯、20杯…と5杯増えるごとにお祝いします。「だれが飲む？ ゲーム」のボタンも出ます（ルーレットなどが流れて、その場の全員から1人が同じ確率で決まります）（端末の「視差効果を減らす」設定がオンの時は、動く演出を止めます）。音は出ません。</p>
   <p class="cap">数え方</p>
-  <p class="foot" style="margin-top:0">正の字は1画で1杯、5杯で1文字です（カワイイではハートで数え、大きいハートが5杯、小さいハートが1杯）。種類が2つ以上あるときは、丸・四角・三角・ひし形の印で種類を見分けます。合計のmlは1杯30mlで計算しています。</p>
+  <p class="foot" style="margin-top:0">正の字は1画で1杯、5杯で1文字です。種類が2つ以上あるときは、丸・四角・三角・ひし形の印で種類を見分けます。合計のmlは1杯30mlで計算しています。</p>
   <p class="cap">リセット</p>
   <div class="group"><button type="button" class="reset" id="reset">全員0杯に戻す</button></div>
   <p class="foot">リセットも「1つ戻す」で取り消せます。</p>
@@ -316,57 +316,29 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
   <div class="end"></div>
 </dialog>
 
+<dialog id="game" aria-labelledby="game-title">
+  <div class="sheet-head">
+    <p class="game-tag" id="game-tag"></p>
+    <h2 id="game-title">だれが飲む？</h2>
+    <button type="button" class="done" id="game-close">閉じる</button>
+  </div>
+  <div class="game-stage" id="game-stage">
+    <canvas id="game-canvas" aria-hidden="true"></canvas>
+    <div class="game-result" id="game-result" hidden>
+      <p class="gr-name" id="game-name" role="status"></p>
+      <p class="gr-sub">テキーラ！</p>
+    </div>
+  </div>
+  <div class="game-actions">
+    <button type="button" id="game-skip">スキップ</button>
+    <button type="button" class="go" id="game-drank" hidden>飲んだ！ +1</button>
+    <button type="button" id="game-again" hidden>もう一回</button>
+  </div>
+</dialog>
+
 <style>
-/* ================= カワイイ: ギンガムの上にパステルのカード。人の色はパステルで残す ================= */
-:root[data-theme="kawaii"]{color-scheme:light;
-  --bar:transparent;--chrome:#ffffff;--chrome-ink:#3b1e33;--group:#ffe9f0;--hair:#f3a9c6;--muted:#5e3c52;--tint:#d6186a;--danger:#d6186a;--on-danger:#ffffff;--switch-on:#d6186a;
-  --paper:#ffe3ec;--check:rgba(255,105,160,.15);--k-ink:#3b1e33;--k-pop:#d6186a;--k-out:#ffffff;
-  --font-num:'Mochiy Pop One','Zen Maru Gothic','Hiragino Maru Gothic ProN',sans-serif;
-  --font-body:'Zen Maru Gothic','Hiragino Maru Gothic ProN','Noto Sans JP',sans-serif}
-:root[data-theme="kawaii"][data-mode="dark"]{color-scheme:dark;
-  --chrome:#2c1727;--chrome-ink:#ffeaf3;--group:#1c0e19;--hair:#7a3a5c;--muted:#d9b8c9;--tint:#ff8fbd;--danger:#ff8fbd;--on-danger:#2a0f1e;
-  --paper:#1c0e19;--check:rgba(255,110,170,.07);--k-ink:#ffeaf3;--k-pop:#ff8fbd;--k-out:#1c0e19}
-:root[data-theme="kawaii"] body,:root[data-theme="kawaii"] #sheet,:root[data-theme="kawaii"] #res{background-color:var(--paper);background-image:linear-gradient(90deg,var(--check) 50%,transparent 50%),linear-gradient(var(--check) 50%,transparent 50%);background-size:28px 28px}
-:root[data-theme="kawaii"] body{font-weight:700}
-:root[data-theme="kawaii"] .bar{color:var(--k-pop)}
-:root[data-theme="kawaii"] .bar h1{font-family:var(--font-num);font-weight:400;padding:3px;text-shadow:2px 0 var(--k-out),-2px 0 var(--k-out),0 2px var(--k-out),0 -2px var(--k-out),1.5px 1.5px var(--k-out),-1.5px 1.5px var(--k-out),1.5px -1.5px var(--k-out),-1.5px -1.5px var(--k-out)}
-:root[data-theme="kawaii"] .total{margin:2px 12px 0;padding:3px 14px 4px;background:var(--chrome);color:var(--k-ink);border:2px solid var(--hair);border-radius:14px}
-:root[data-theme="kawaii"] .total .n{color:var(--k-pop);font-weight:400}
-:root[data-theme="kawaii"] .total .lbl,:root[data-theme="kawaii"] .total .ml{opacity:1;color:var(--muted)}
-:root[data-theme="kawaii"] .lanes{gap:8px;padding:8px 12px 18px}
-:root[data-theme="kawaii"] .lane{background:var(--tile-k);color:var(--k-ink);border:2px solid #fff;border-radius:18px;box-shadow:0 3px 0 rgba(214,24,106,.3)}
-:root[data-theme="kawaii"][data-mode="dark"] .lane{background:#2c1727;background:color-mix(in srgb,var(--tile-k) 20%,#1c0e19);border-color:var(--tile-k);box-shadow:0 3px 0 #0f060c}
-:root[data-theme="kawaii"] .lane:focus-visible{outline-color:var(--tint);outline-offset:-6px}
-:root[data-theme="kawaii"] .name,:root[data-theme="kawaii"] .unit{font-weight:900}
-:root[data-theme="kawaii"] .num{font-weight:400;color:var(--k-pop);text-shadow:2px 0 var(--k-out),-2px 0 var(--k-out),0 2px var(--k-out),0 -2px var(--k-out),1.5px 1.5px var(--k-out),-1.5px 1.5px var(--k-out),1.5px -1.5px var(--k-out),-1.5px -1.5px var(--k-out)}
-:root[data-theme="kawaii"][data-mode="dark"] .num{color:var(--tile-k);text-shadow:none}
-:root[data-theme="kawaii"] .num.tick{animation:kbounce .28s cubic-bezier(.3,1.7,.5,1)}
-@keyframes kbounce{from{transform:scale(.7)}}
-:root[data-theme="kawaii"] .sei{stroke:var(--k-ink);stroke-linecap:round}
-.hrt{flex:none;width:.9em;height:.9em;overflow:visible;fill:var(--k-pop,#d6186a);stroke:var(--k-out,#fff);stroke-width:2;paint-order:stroke}
-.hrt.big{width:1.25em;height:1.25em}
-.hrt text{font-family:var(--font-body);font-weight:900;font-size:11px;fill:var(--k-out,#fff);stroke:none}
-.hrt.pop{animation:hpop .3s cubic-bezier(.3,1.7,.5,1)}
-@keyframes hpop{from{transform:scale(0)}}
-:root[data-theme="kawaii"] .times{color:var(--k-pop)}
-:root[data-theme="kawaii"] .lane .shp{fill:var(--k-ink)}
-:root[data-theme="kawaii"] .chip{background:#ffd645;color:#3b1e33}
-:root[data-theme="kawaii"] .chip svg{fill:#3b1e33}
-:root[data-theme="kawaii"] .more{bottom:18px;background:var(--chrome);color:var(--tint);border:2px solid var(--hair)}
-:root[data-theme="kawaii"] .stage::after{content:'';position:absolute;left:0;right:0;bottom:0;height:10px;pointer-events:none;background:radial-gradient(circle at 8px 10px,var(--chrome) 7.6px,transparent 8.2px) 0 0/16px 10px repeat-x}
-:root[data-theme="kawaii"] .types,:root[data-theme="kawaii"] .dock{border-top:0}
-:root[data-theme="kawaii"] .types:not([hidden])+.dock{border-top:1px solid var(--hair)}
-:root[data-theme="kawaii"] .dock button{font-weight:900}
-:root[data-theme="kawaii"] .step{border-width:2px;border-radius:999px}
-:root[data-theme="kawaii"] .row .sw{background:var(--tile-k);border-radius:6px;box-shadow:0 0 0 1px var(--hair)}
-:root[data-theme="kawaii"] .sheet-head h2{font-family:var(--font-num);font-weight:400;color:var(--tint)}
-:root[data-theme="kawaii"] .cap,:root[data-theme="kawaii"] .foot{padding:2px 8px;margin-left:8px;margin-right:8px;border-radius:8px;background:var(--chrome)}
-:root[data-theme="kawaii"] .cap{display:table}
-:root[data-theme="kawaii"] .cap[hidden]{display:none}
+/* タップ演出の共通部品 */
 .fx{position:absolute;left:var(--x);top:var(--y);pointer-events:none}
-.fx-heart{width:18px;height:18px;margin:-9px 0 0 -9px;animation:fxfly .7s ease-out forwards}
-.fx-heart svg{display:block;width:100%;height:100%;fill:var(--k-pop,#d6186a);stroke:var(--k-out,#fff);stroke-width:2;paint-order:stroke}
-.fx-star{margin:-10px 0 0 -10px;font-size:20px;line-height:1;color:#ffd645;text-shadow:0 0 0 #fff,1px 1px 0 #fff,-1px -1px 0 #fff;animation:fxfly .85s ease-out forwards}
 @keyframes fxfly{from{transform:translate(0,0) scale(.6);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1.5) rotate(var(--rot));opacity:0}}
 
 /* ================= ドパドパ: パチンコ寄り。黒い盤面に金の数字と電飾。人の色はネオンの枠で残す ================= */
@@ -424,6 +396,23 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
 .party-card .u{font-size:.36em;margin-left:.08em}
 .party-card .e{display:block;font-size:30px;color:#ffd23d;text-shadow:0 2px 0 #5a1c00,0 0 10px rgba(255,160,0,.7)}
 @keyframes pcard{0%{transform:scale(2.6) rotate(-8deg);opacity:0}13%{transform:scale(1) rotate(-3deg);opacity:1}20%{transform:scale(1.08) rotate(-3deg)}28%{transform:scale(1) rotate(-3deg)}82%{transform:scale(1) rotate(-3deg);opacity:1}100%{transform:scale(1.2) rotate(-3deg);opacity:0}}
+.gamebtn{flex:none;display:block;width:100%;height:50px;padding:0 12px;border:0;border-radius:0;background:linear-gradient(180deg,#fffbd6 0%,#ffe27a 28%,#ffb300 58%,#ff8a00 72%,#ffe9a0 100%);color:#16070f;font-family:'Dela Gothic One','M PLUS 1p',sans-serif;font-size:17px;letter-spacing:.04em;white-space:nowrap}
+.gamebtn[hidden]{display:none}
+.gamebtn:active{filter:brightness(.9)}
+#game[open]{display:flex;flex-direction:column;overflow:hidden}
+.game-stage{position:relative;flex:1 1 0;min-height:0;background:#0a0410}
+#game-canvas{display:block;width:100%;height:100%}
+.game-tag{grid-column:1;justify-self:start;margin:0 0 0 8px;padding:3px 10px;border-radius:999px;border:1px solid #ffb300;color:#ffd23d;font-size:12px;font-weight:700;white-space:nowrap}
+.game-tag:empty{display:none}
+.game-result{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:12px 16px 14px;text-align:center;background:rgba(10,4,16,.86);border-top:3px solid #ffb300;border-bottom:3px solid #ffb300;animation:gres .35s cubic-bezier(.2,1.5,.4,1)}
+.game-result[hidden]{display:none}
+@keyframes gres{from{transform:translateY(-50%) scale(1.6);opacity:0}}
+.gr-name{margin:0;font-family:'Dela Gothic One','M PLUS 1p',sans-serif;font-size:clamp(32px,13vw,66px);line-height:1.12;overflow-wrap:anywhere;color:var(--who,#ffd23d);text-shadow:0 3px 0 #000,0 0 16px rgba(255,170,0,.45)}
+.gr-sub{margin:4px 0 0;font-family:'Dela Gothic One','M PLUS 1p',sans-serif;font-size:20px;color:#ffd23d}
+.game-actions{flex:none;display:flex;gap:8px;padding:10px 12px 14px;background:var(--chrome);border-top:1px solid var(--hair)}
+.game-actions button{flex:1 1 0;min-width:0;height:52px;padding:0 8px;border-radius:10px;border:1px solid var(--tint);background:transparent;color:var(--tint);font-size:16px;font-weight:700;white-space:nowrap}
+.game-actions button[hidden]{display:none}
+.game-actions .go{flex:1.7 1 0;border:0;background:linear-gradient(180deg,#fffbd6 0%,#ffe27a 28%,#ffb300 58%,#ff8a00 72%,#ffe9a0 100%);color:#16070f;font-family:'Dela Gothic One','M PLUS 1p',sans-serif;font-weight:400}
 </style>
 
 <script>
@@ -433,10 +422,9 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
   /* 白文字が読める濃さのベタ色を、隣どうしの色相が離れる順に並べる。_D は暗い店内モード用の暗い同系色 */
   var TILES  =['#d32f2f','#1976d2','#2e7d32','#7b1fa2','#d23f12','#00796b','#c2185b','#3949ab','#a86400','#00838f'];
   var TILES_D=['#871f2b','#12487c','#205329','#501c6d','#8a2a0c','#004f46','#7d1040','#262f73','#6e4200','#00555d'];
-  /* _K はカワイイ用のパステル、_N はドパドパ用のネオン。どの見た目でも「同じ人は同じ色み」を保つ */
-  var TILES_K=['#ffc2cf','#bfe0ff','#c5efcf','#dcc8ff','#ffd2b8','#bdeee6','#ffbfe6','#c9d0ff','#ffe9a8','#b8ecf2'];
+  /* _N はドパドパ用のネオン。どの見た目でも「同じ人は同じ色み」を保つ */
   var TILES_N=['#ff5a6a','#55aaff','#55f08f','#cc88ff','#ff9148','#33e6c8','#ff66b5','#8794ff','#ffd23d','#44e2ff'];
-  var THEMES=['flat','kawaii','dopa'], TKEY='tequila-counter-v1-theme';
+  var THEMES=['flat','dopa'], TKEY='tequila-counter-v1-theme';
   var $=function(id){ return document.getElementById(id); };
   function clampN(v){ v=parseInt(v,10); if(isNaN(v)) v=4; return Math.min(MAX,Math.max(MIN,v)); }
   function clampT(v){ v=parseInt(v,10); if(isNaN(v)) v=1; return Math.min(TMAX,Math.max(1,v)); }
@@ -574,9 +562,9 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
 
   function tint(node,i){
     node.style.setProperty('--tile',TILES[i]); node.style.setProperty('--tile-d',TILES_D[i]);
-    node.style.setProperty('--tile-k',TILES_K[i]); node.style.setProperty('--tile-n',TILES_N[i]);
+    node.style.setProperty('--tile-n',TILES_N[i]);
   }
-  /* 見た目（フラット／カワイイ／ドパドパ）。数え方や記録は共通で、色・文字・演出だけが変わる */
+  /* 見た目（フラット／ドパドパ）。数え方や記録は共通で、色・文字・演出だけが変わる */
   function theme(){ var t=document.documentElement.getAttribute('data-theme'); return THEMES.indexOf(t)>=0?t:'flat'; }
   var themeBtns=Array.prototype.slice.call($('themes').querySelectorAll('button'));
   function setTheme(t,keep,focus){
@@ -586,7 +574,7 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
       var on=b.getAttribute('data-t')===t; b.setAttribute('aria-checked',on?'true':'false'); b.tabIndex=on?0:-1;
       if(on && focus) b.focus();
     });
-    $('mode-item').hidden=t==='dopa';
+    $('mode-item').hidden=t==='dopa'; $('game-open').hidden=t!=='dopa';
     if(keep){ try{ localStorage.setItem(TKEY,t); }catch(e){} }
     if(lanes.length){ layout(); }
   }
@@ -613,7 +601,6 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
   /* 種類は色でなく形で見分ける（タイルの色は人のもの）: 丸・四角・三角・ひし形 */
   var SHAPES=['<circle cx="12" cy="12" r="9.5"/>','<rect x="3.5" y="3.5" width="17" height="17"/>','<path d="M12 2.5 22.5 21h-21z"/>','<path d="M12 1.5 22.5 12 12 22.5 1.5 12z"/>'];
   function shape(t){ return '<svg class="shp" viewBox="0 0 24 24" aria-hidden="true">'+SHAPES[t]+'</svg>'; }
-  var HEART='M12 21s-7.5-4.6-9.6-9.3C.9 8.2 2.9 4.5 6.6 4.5c2.1 0 3.6 1.1 5.4 3.2 1.8-2.1 3.3-3.2 5.4-3.2 3.7 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z';
   /* 正の字: 書き順どおりの5画。1画=1杯 */
   var STROKES=['M4 4.5H20','M12 4.5V19.5','M12 12H19','M6.5 12V19.5','M3 19.5H21'];
   function sei(k,draw){
@@ -621,28 +608,22 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
     for(var j=0;j<k;j++) h+='<path d="'+STROKES[j]+'" pathLength="1"'+(draw&&j===k-1?' class="draw"':'')+'/>';
     return h+'</svg>';
   }
-  /* カワイイはハートで数える: 「5」入りの大きいハート=5杯、小さいハート=1杯（色でなく大きさと数字で見分ける） */
-  function heart(big,pop){
-    return '<svg class="hrt'+(big?' big':'')+(pop?' pop':'')+'" viewBox="0 0 24 24"><path d="'+HEART+'"/>'+(big?'<text x="12" y="15.8" text-anchor="middle">5</text>':'')+'</svg>';
-  }
-  /* 杯数を並べる: full個の「5杯のしるし」＋端数。しるしは見た目で変わる（正の字／ハート） */
+  /* 杯数を並べる: 正の字を full 個＋端数の画 */
   function unitRun(c,draw){
-    var full=Math.floor(c/5), rem=c%5, h='', j, kw=theme()==='kawaii';
-    for(j=0;j<full;j++) h+= kw ? heart(true,draw&&rem===0&&j===full-1) : sei(5,draw&&rem===0&&j===full-1);
-    if(kw){ for(j=0;j<rem;j++) h+=heart(false,draw&&j===rem-1); }
-    else if(rem) h+=sei(rem,draw);
+    var full=Math.floor(c/5), rem=c%5, h='', j;
+    for(j=0;j<full;j++) h+=sei(5,draw&&rem===0&&j===full-1);
+    if(rem) h+=sei(rem,draw);
     return h;
   }
-  /* まとめた形: しるし1つ＋「×個数」＋端数 */
+  /* まとめた形: 正＋「×個数」＋端数 */
   function unitPacked(c,draw){
-    var full=Math.floor(c/5), rem=c%5, kw=theme()==='kawaii', h, j;
+    var full=Math.floor(c/5), rem=c%5, h;
     if(full<2) return unitRun(c,draw);
-    h=(kw?heart(true,draw&&rem===0):sei(5,draw&&rem===0))+'<span class="times">×'+full+'</span>';
-    if(kw){ for(j=0;j<rem;j++) h+=heart(false,draw&&j===rem-1); }
-    else if(rem) h+=sei(rem,draw);
+    h=sei(5,draw&&rem===0)+'<span class="times">×'+full+'</span>';
+    if(rem) h+=sei(rem,draw);
     return h;
   }
-  /* 1種類: 正の字かハート（入りきらない時は「しるし×個数」）。複数種類: 形＋しるし（入りきらない時は形＋数字）。
+  /* 1種類: 正の字（入りきらない時は「正×個数」）。複数種類: 形＋正の字（入りきらない時は形＋数字）。
      FULL_MAX杯を超える分は、並べて測るまでもなく最初からまとめる */
   function tallyHTML(k,drawT,hint,packed){
     if(sum(k)===0) return hint?'<span class="hint">タップで1杯</span>':'';
@@ -691,10 +672,7 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
     var x=real? ev.clientX-r.left : r.width/2, y=real? ev.clientY-r.top : r.height/2;
     if(calm) return;
     if(th!=='dopa') ripple(root,real?ev:null);
-    if(th==='kawaii'){
-      for(var j=0;j<3;j++) addFx(root,'fx-heart',x,y,{'--dx':Math.round(-40+j*40+(Math.random()*20-10))+'px','--dy':Math.round(-36-Math.random()*26)+'px','--rot':(-25+j*25)+'deg'},'<svg viewBox="0 0 24 24"><path d="'+HEART+'"/></svg>');
-      if(made5) burst(root,'fx-star',x,y,6,64,'✦');
-    }else if(th==='dopa'){
+    if(th==='dopa'){
       var now=Date.now();
       /* 光の点滅は1秒に3回未満に抑える（連打しても強い点滅にならないように） */
       if(now-lastFlash>360){ lastFlash=now; addFx(root,'fx-flash',x,y,{}); }
@@ -829,7 +807,13 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
     var top=Math.min(nm.top, w.height?w.top:nm.top), bottom=Math.max(nm.bottom, c.bottom, t.height?t.bottom:0, w.height?w.bottom:0);
     return top<r.top+3 || bottom>r.bottom-3;
   }
-  function tallyOver(k){ return k.tally.scrollWidth>k.tally.clientWidth+1 || k.tally.scrollHeight>k.tally.clientHeight+1; }
+  /* 正の字が枠からはみ出しているか。scrollWidth は整数に丸まり1px強のはみ出しを見落とすので、最後の要素の右端も実測する */
+  function tallyOver(k){
+    var t=k.tally, last=t.lastElementChild;
+    if(!last) return false;
+    if(t.scrollWidth>t.clientWidth+1 || t.scrollHeight>t.clientHeight+1) return true;
+    return last.getBoundingClientRect().right>t.getBoundingClientRect().right+.5;
+  }
   function over(k){ return k.name.scrollWidth>k.name.clientWidth+1 || spill(k); }
   /* 収まりの調整。順に: 数字の横幅 → 正の字（並べる→まとめる→縮める→省く） → 名前を縮める */
   function fitAll(force){
@@ -1257,6 +1241,272 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
       }
     }catch(e){}
     if(!done) fallback();
+  });
+
+  /* ================= だれが飲む？ゲーム（ドパドパ専用） =================
+     ボタン1つで、抽選ゲームのどれかが5〜10秒流れて1人が決まる。人数はその時の人数（2〜10人）。
+     先に「誰に当てるか」を全員同じ確率で決め、そこへ着くように盤面を組む。
+     結果は盤面の最終状態から読み直す（landed）。見えている結果と決まる人が食い違わないようにするため */
+  var game=$('game'), gcv=$('game-canvas'), gstage=$('game-stage'), gctx=null, gRaf=0, G=null, lastKind='';
+  var GF_JP='"M PLUS 1p","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif', TAU=Math.PI*2, G_DARK='#16070f', G_GOLD='#ffd23d';
+  /* 0〜n-1 を同じ確率で（端数の偏りが出ないよう、はみ出した乱数は引き直す） */
+  function rnd(n){
+    try{
+      var a=new Uint32Array(1), lim=Math.floor(4294967296/n)*n;
+      do{ crypto.getRandomValues(a); }while(a[0]>=lim);
+      return a[0]%n;
+    }catch(e){ return Math.floor(Math.random()*n); }
+  }
+  function rf(){ return Math.random(); }   /* 演出のゆらぎ用（当選者の決定には使わない） */
+  function clipText(ctx,text,maxW){
+    if(ctx.measureText(text).width<=maxW) return text;
+    var ch=Array.from(text);
+    while(ch.length>1 && ctx.measureText(ch.join('')+'…').width>maxW) ch.pop();
+    return ch.join('')+'…';
+  }
+  /* 縦書き（1文字ずつ下へ）。入りきらない分は省く */
+  function vtext(ctx,str,x,yTop,size,maxH,color){
+    var ch=Array.from(str), lh=size*1.1, max=Math.max(1,Math.floor(maxH/lh)), i;
+    if(ch.length>max){ ch=ch.slice(0,Math.max(1,max-1)); ch.push('︙'); }
+    ctx.font='700 '+size+'px '+GF_JP; ctx.fillStyle=color; ctx.textAlign='center'; ctx.textBaseline='top';
+    for(i=0;i<ch.length;i++) ctx.fillText(ch[i]==='ー'?'｜':ch[i],x,yTop+i*lh);
+  }
+  function glow(ctx,color,blur){ ctx.shadowColor=color; ctx.shadowBlur=blur; }
+  function noGlow(ctx){ ctx.shadowColor='transparent'; ctx.shadowBlur=0; }
+  function pulse(t){ return .6+.4*Math.sin(t*4); }   /* ゆっくりした明滅（1秒に1回未満） */
+
+  /* ---- ルーレット: 人数分の扇。上の針が指した人 ---- */
+  function mkWheel(P,target,W,H){
+    var n=P.length, a=TAU/n, cx=W/2, cy=H/2+8, R=Math.max(60,Math.min(W*.45,H*.43)-12), D=6.4+rf()*1.6;
+    var th0=rf()*TAU, off=(rf()-.5)*a*.7, thF=-Math.PI/2-((target+.5)*a+off), turns=5+rnd(3);
+    while(thF-th0<turns*TAU) thF+=TAU;
+    function ang(t){ var u=Math.min(1,Math.max(0,t/D)); return th0+(thF-th0)*(1-Math.pow(1-u,3.2)); }
+    function under(th){ var phi=(-Math.PI/2-th)%TAU; if(phi<0) phi+=TAU; return Math.min(n-1,Math.floor(phi/a)); }
+    var win=under(thF);
+    return {name:'ルーレット',dur:D,landed:function(){ return win; },draw:function(ctx,t){
+      var th=ang(t), done=t>=D, k;
+      ctx.save(); ctx.translate(cx,cy);
+      ctx.beginPath(); ctx.arc(0,0,R+11,0,TAU); ctx.fillStyle='#2a0a1a'; ctx.fill(); ctx.lineWidth=4; ctx.strokeStyle='#ffb300'; ctx.stroke();
+      for(k=0;k<24;k++){ ctx.beginPath(); ctx.arc(Math.cos(k*TAU/24)*(R+5.5),Math.sin(k*TAU/24)*(R+5.5),2.6,0,TAU); ctx.fillStyle=((k+Math.floor(t*1.5))%2)?'#ffe27a':'#ff4d6d'; ctx.fill(); }
+      ctx.rotate(th);
+      for(k=0;k<n;k++){
+        ctx.globalAlpha=(done && k!==win)?.3:1;
+        ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,R,k*a,(k+1)*a); ctx.closePath();
+        ctx.fillStyle=P[k].color; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle=G_DARK; ctx.stroke();
+        ctx.save(); ctx.rotate((k+.5)*a); ctx.fillStyle=G_DARK; ctx.textAlign='right'; ctx.textBaseline='middle';
+        fitFont(ctx,P[k].name,'700',Math.round(Math.min(22,Math.max(11,a*R*.3))),10,GF_JP,R*.62);
+        ctx.fillText(clipText(ctx,P[k].name,R*.62),R*.93,0); ctx.restore();
+      }
+      ctx.globalAlpha=1;
+      if(done){
+        ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,R,win*a,(win+1)*a); ctx.closePath();
+        ctx.lineWidth=5; ctx.strokeStyle='rgba(255,255,255,'+pulse(t)+')'; glow(ctx,'#fff',14); ctx.stroke(); noGlow(ctx);
+      }
+      ctx.restore();
+      ctx.beginPath(); ctx.arc(cx,cy,Math.max(14,R*.15),0,TAU); ctx.fillStyle=G_DARK; ctx.fill(); ctx.lineWidth=4; ctx.strokeStyle=G_GOLD; ctx.stroke();
+      /* 針: 境目を越えた瞬間にはじかれる */
+      var fr=(((-Math.PI/2-th)/a)%1+1)%1, wob=done?0:Math.pow(1-fr,6)*.4;
+      ctx.save(); ctx.translate(cx,cy-R-13); ctx.rotate(-wob);
+      ctx.beginPath(); ctx.moveTo(-13,-12); ctx.lineTo(13,-12); ctx.lineTo(0,20); ctx.closePath();
+      ctx.fillStyle=G_GOLD; glow(ctx,'#ffb300',10); ctx.fill(); noGlow(ctx); ctx.lineWidth=2; ctx.strokeStyle='#5a1c00'; ctx.stroke(); ctx.restore();
+    }};
+  }
+
+  /* ---- あみだくじ: 下の「テキーラ」から上へたどり着いた人 ---- */
+  function mkAmida(P,target,W,H){
+    var n=P.length, padX=Math.max(26,W*.09), top=Math.max(90,Math.min(150,H*.27)), bot=H-64, L=Math.max(8,Math.min(16,n*2+3)), D=6.2+rf()*2.2;
+    var xs=[], rung=[], l, k, c;
+    for(k=0;k<n;k++) xs.push(n===1?W/2:padX+k*(W-2*padX)/(n-1));
+    for(l=0;l<L;l++){ rung.push([]); for(k=0;k<n-1;k++) rung[l].push(!(k>0 && rung[l][k-1]) && rf()<.5); }
+    /* どのすき間にも横棒が最低1本あるように足す */
+    for(k=0;k<n-1;k++){
+      var has=false; for(l=0;l<L;l++) if(rung[l][k]) has=true;
+      for(var tries=0; !has && tries<60; tries++){ l=rnd(L); if(!(k>0&&rung[l][k-1]) && !(k<n-2&&rung[l][k+1])){ rung[l][k]=true; has=true; } }
+    }
+    function yOf(l){ return top+(l+1)*(bot-top)/(L+1); }
+    function climb(c0,pts){
+      var c=c0; if(pts) pts.push([xs[c],bot]);
+      for(var l=L-1;l>=0;l--){
+        var to=(c>0 && rung[l][c-1])?c-1:((c<n-1 && rung[l][c])?c+1:c);
+        if(to!==c){ if(pts){ pts.push([xs[c],yOf(l)]); pts.push([xs[to],yOf(l)]); } c=to; }
+      }
+      if(pts) pts.push([xs[c],top]);
+      return c;
+    }
+    var goal=0; for(c=0;c<n;c++) if(climb(c)===target) goal=c;
+    var pts=[], win=climb(goal,pts), seg=[], total=0, i;
+    for(i=1;i<pts.length;i++){ var d=Math.abs(pts[i][0]-pts[i-1][0])+Math.abs(pts[i][1]-pts[i-1][1]); seg.push(d); total+=d; }
+    var T0=.8, T1=D-.5;
+    function at(dist){ for(var i=0;i<seg.length;i++){ if(dist<=seg[i]){ var f=seg[i]?dist/seg[i]:0; return [i,pts[i][0]+(pts[i+1][0]-pts[i][0])*f,pts[i][1]+(pts[i+1][1]-pts[i][1])*f]; } dist-=seg[i]; } return [seg.length-1,pts[pts.length-1][0],pts[pts.length-1][1]]; }
+    return {name:'あみだくじ',dur:D,landed:function(){ return win; },draw:function(ctx,t){
+      var done=t>=D, u=Math.min(1,Math.max(0,(t-T0)/(T1-T0))), e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2, appear=Math.min(1,t/T0), k, l, i;
+      var sp=n>1?xs[1]-xs[0]:W, fs=Math.round(Math.max(11,Math.min(18,sp*.5)));
+      for(k=0;k<n;k++){
+        ctx.globalAlpha=(done && k!==win)?.35:1;
+        vtext(ctx,P[k].name,xs[k],10,fs,top-34,P[k].color);
+        ctx.beginPath(); ctx.arc(xs[k],top-12,5,0,TAU); ctx.fillStyle=P[k].color; ctx.fill();
+      }
+      ctx.globalAlpha=1; ctx.lineCap='round'; ctx.lineWidth=3; ctx.strokeStyle='rgba(255,243,214,.38)';
+      for(k=0;k<n;k++){ ctx.beginPath(); ctx.moveTo(xs[k],top); ctx.lineTo(xs[k],bot); ctx.stroke(); }
+      for(l=0;l<L;l++) for(k=0;k<n-1;k++) if(rung[l][k] && (l+1)/L<=appear+.001){ ctx.beginPath(); ctx.moveTo(xs[k],yOf(l)); ctx.lineTo(xs[k+1],yOf(l)); ctx.stroke(); }
+      /* 出発点: テキーラのグラス */
+      var gx=xs[goal], gy=bot+8;
+      ctx.beginPath(); ctx.moveTo(gx-11,gy); ctx.lineTo(gx+11,gy); ctx.lineTo(gx+7,gy+24); ctx.lineTo(gx-7,gy+24); ctx.closePath();
+      ctx.fillStyle='#ffb300'; glow(ctx,'#ffb300',10); ctx.fill(); noGlow(ctx); ctx.lineWidth=2; ctx.strokeStyle='#fff3d6'; ctx.stroke();
+      ctx.font='700 12px '+GF_JP; ctx.fillStyle=G_GOLD; ctx.textAlign='center'; ctx.textBaseline='top';
+      ctx.fillText('テキーラ',Math.max(30,Math.min(W-30,gx)),gy+28);
+      /* たどった道 */
+      if(t>T0){
+        var cur=at(total*e);
+        ctx.lineWidth=6; ctx.strokeStyle=G_GOLD; ctx.lineJoin='round'; glow(ctx,'#ffb300',12);
+        ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]); for(i=1;i<=cur[0];i++) ctx.lineTo(pts[i][0],pts[i][1]); ctx.lineTo(cur[1],cur[2]); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cur[1],cur[2],8,0,TAU); ctx.fillStyle='#fffbd6'; ctx.fill(); noGlow(ctx);
+      }
+      if(done){ ctx.beginPath(); ctx.arc(xs[win],top-12,11,0,TAU); ctx.lineWidth=3; ctx.strokeStyle='rgba(255,255,255,'+pulse(t)+')'; ctx.stroke(); }
+    }};
+  }
+
+  /* ---- 玉落とし: 釘に当たりながら落ちて、入った枠の人 ---- */
+  function mkPachi(P,target,W,H){
+    var n=P.length, R=12, q=Math.max(1,Math.ceil(6/n)), m=n*q, D=6.4+rf()*1.6, slotH=Math.max(70,Math.min(120,H*.2)), topY=54, slotY=H-slotH-8;
+    var rowH=(slotY-22-topY)/(R-1), hw=W/(2*m), tries, r, i;
+    var endCell=target*q+rnd(q), hEnd=2*endCell+1, h=null;
+    for(tries=0;tries<400 && !h;tries++){
+      var startCell=Math.min(m-1,Math.max(0,endCell+rnd(R-1)-(R/2-1))), h0=2*startCell+1, dlt=hEnd-h0;
+      if(Math.abs(dlt)>R) continue;
+      var steps=[], right=(R+dlt)/2; for(i=0;i<R;i++) steps.push(i<right?1:-1);
+      for(i=R-1;i>0;i--){ var j=rnd(i+1), tmp=steps[i]; steps[i]=steps[j]; steps[j]=tmp; }
+      var path=[h0], ok=true; for(i=0;i<R;i++){ var nx=path[i]+steps[i]; if(nx<1||nx>2*m-1) ok=false; path.push(nx); }
+      if(ok) h=path;
+    }
+    if(!h){ h=[hEnd]; for(i=0;i<R;i++) h.push(hEnd+((i%2)?0:(hEnd>1?-1:1))); h[R]=hEnd; }   /* 念のため: その場で左右に跳ねるだけの道 */
+    var win=Math.min(n-1,Math.floor(((h[R]-1)/2)/q));
+    var T0=.55, hop=(D-T0-.25)/R, pr=4.5, br=9;
+    function X(v){ return v*hw; }
+    function ballAt(t){
+      if(t<T0){ var f=t/T0; return [X(h[0]),-16+(topY-pr-br+16)*f*f,-1]; }
+      var k=Math.min(R-1,Math.floor((t-T0)/hop)), f2=Math.min(1,(t-T0-k*hop)/hop);
+      var ax=X(h[k]), ay=topY+k*rowH-pr-br, bx=X(h[k+1]), by=(k===R-1)?slotY+18:topY+(k+1)*rowH-pr-br;
+      return [ax+(bx-ax)*f2, ay+(by-ay)*f2-rowH*.6*4*f2*(1-f2), k];
+    }
+    return {name:'玉落とし',dur:D,landed:function(){ return win; },draw:function(ctx,t){
+      var done=t>=D, b=ballAt(Math.min(t,D-.01)), k, v, r, sw=W/n;
+      /* 枠 */
+      for(k=0;k<n;k++){
+        ctx.globalAlpha=done?(k===win?1:.28):.5;
+        ctx.fillStyle=P[k].color; ctx.fillRect(k*sw+2,slotY,sw-4,slotH);
+        ctx.globalAlpha=(done && k!==win)?.4:1;
+        if(sw>=70){ ctx.fillStyle=G_DARK; ctx.textAlign='center'; ctx.textBaseline='middle'; fitFont(ctx,P[k].name,'700',18,10,GF_JP,sw-12); ctx.fillText(clipText(ctx,P[k].name,sw-12),k*sw+sw/2,slotY+slotH*.66); }
+        else vtext(ctx,P[k].name,k*sw+sw/2,slotY+36,Math.round(Math.max(10,Math.min(15,sw*.42))),slotH-42,G_DARK);
+      }
+      ctx.globalAlpha=1; ctx.fillStyle='#ffb300';
+      for(k=0;k<=n;k++) ctx.fillRect(Math.min(W-3,Math.max(0,k*sw-1.5)),slotY-10,3,slotH+10);
+      if(done){ ctx.lineWidth=4; ctx.strokeStyle='rgba(255,255,255,'+pulse(t)+')'; ctx.strokeRect(win*sw+3,slotY+1,sw-6,slotH-2); }
+      /* 釘: 玉が当たった釘は少しの間光る */
+      for(r=0;r<R;r++) for(v=(1+r)%2;v<=2*m;v+=2){
+        var hit=(r<=b[2] && h[r]===v) ? Math.max(0,1-((t-T0-r*hop)/.3)) : 0;
+        ctx.beginPath(); ctx.arc(X(v),topY+r*rowH,pr,0,TAU);
+        ctx.fillStyle=hit>0?'#fffbd6':'#c9a9b8'; if(hit>0) glow(ctx,'#ffb300',12*hit); ctx.fill(); noGlow(ctx);
+      }
+      /* 玉 */
+      var g2=ctx.createRadialGradient(b[0]-3,b[1]-3,1,b[0],b[1],br);
+      g2.addColorStop(0,'#ffffff'); g2.addColorStop(.45,'#ffe27a'); g2.addColorStop(1,'#ff8a00');
+      ctx.beginPath(); ctx.arc(b[0],b[1],br,0,TAU); ctx.fillStyle=g2; glow(ctx,'#ffb300',14); ctx.fill(); noGlow(ctx);
+    }};
+  }
+
+  /* ---- ランプ抽選（4人以上）: 光が輪を回って止まった人。光は札1枚ぶんだけ ---- */
+  function mkLamp(P,target,W,H){
+    var n=P.length, cx=W/2, cy=H/2+6, pw=Math.min(112,W*.3), ph=40, rx=W/2-pw/2-8, ry=H/2-ph/2-22, D=5.6+rf()*1.6;
+    var s0=rnd(n), hops=n*Math.ceil(12/n)+((target-s0)%n+n)%n, win=(s0+hops)%n;
+    function idx(t){ var u=Math.min(1,Math.max(0,t/D)); return (s0+Math.min(hops,Math.floor(hops*(1-Math.pow(1-u,2.2))+1e-9)))%n; }
+    return {name:'ランプ抽選',dur:D,landed:function(){ return win; },draw:function(ctx,t){
+      var done=t>=D, on=done?win:idx(t), k;
+      for(k=0;k<n;k++){
+        var an=-Math.PI/2+k*TAU/n, x=cx+Math.cos(an)*rx-pw/2, y=cy+Math.sin(an)*ry-ph/2, lit=k===on;
+        ctx.globalAlpha=(done && !lit)?.4:1;
+        ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x,y,pw,ph,8); else ctx.rect(x,y,pw,ph);
+        ctx.fillStyle=lit?P[k].color:'#22080f'; if(lit) glow(ctx,P[k].color,done?18*pulse(t):12); ctx.fill(); noGlow(ctx);
+        ctx.lineWidth=2; ctx.strokeStyle=P[k].color; ctx.stroke();
+        ctx.fillStyle=lit?G_DARK:P[k].color; ctx.textAlign='center'; ctx.textBaseline='middle';
+        fitFont(ctx,P[k].name,'700',17,10,GF_JP,pw-14); ctx.fillText(clipText(ctx,P[k].name,pw-14),x+pw/2,y+ph/2+1);
+      }
+      ctx.globalAlpha=1;
+      if(!done){ ctx.fillStyle=G_GOLD; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font='700 22px '+GF_JP; ctx.fillText('だれだ…？',cx,cy); }
+    }};
+  }
+
+  var MAKERS={wheel:mkWheel,amida:mkAmida,pachi:mkPachi,lamp:mkLamp};
+  function sizeCanvas(){
+    var dpr=Math.min(2,window.devicePixelRatio||1), W=Math.max(200,gstage.clientWidth), H=Math.max(240,gstage.clientHeight);
+    gcv.width=Math.round(W*dpr); gcv.height=Math.round(H*dpr);
+    gctx=gcv.getContext('2d'); gctx.setTransform(dpr,0,0,dpr,0,0);
+    return [W,H];
+  }
+  function paintGame(t){
+    var W=G.W, H=G.H, bg=gctx.createRadialGradient(W/2,0,10,W/2,0,Math.max(W,H));
+    bg.addColorStop(0,'#4a0d33'); bg.addColorStop(.5,'#1a0614'); bg.addColorStop(1,'#0a0410');
+    gctx.globalAlpha=1; gctx.fillStyle=bg; gctx.fillRect(0,0,W,H);
+    G.g.draw(gctx,t);
+  }
+  function setGameButtons(done){
+    $('game-skip').hidden=done; $('game-drank').hidden=!done; $('game-again').hidden=!done;
+  }
+  function finishGame(){
+    if(!G || G.done) return;
+    G.done=true; G.win=G.P[G.g.landed()];
+    if(G.g.landed()!==G.target) game.setAttribute('data-mismatch','1');   /* 起きないはず。検証用の目印 */
+    $('game-name').textContent=G.win.name; $('game-name').style.setProperty('--who',G.win.color);
+    $('game-drank').textContent='飲んだ！ +1'+(multi()?'（'+tlabel(state.sel)+'）':'');
+    $('game-result').hidden=false; setGameButtons(true);
+  }
+  function frameGame(now){
+    if(!G || !game.open) return;
+    var t=(now-G.t0)/1000;
+    paintGame(t);
+    if(t>=G.g.dur+.45) finishGame();
+    gRaf=requestAnimationFrame(frameGame);
+  }
+  /* 1回ぶんを始める。kind と target を渡すと同じ内容で組み直す（画面の向きが変わった時） */
+  function startRound(kind,target,elapsed){
+    cancelAnimationFrame(gRaf);
+    var P=[], i, wh=sizeCanvas();
+    for(i=0;i<state.n;i++) P.push({i:i,name:label(i),color:TILES_N[i]});
+    if(target==null) target=rnd(P.length);
+    if(!kind){
+      var kinds=['wheel','amida','pachi']; if(P.length>=4) kinds.push('lamp');
+      do{ kind=kinds[rnd(kinds.length)]; }while(kind===lastKind);
+      lastKind=kind;
+    }
+    G={kind:kind,target:target,P:P,W:wh[0],H:wh[1],g:MAKERS[kind](P,target,wh[0],wh[1]),t0:performance.now()-(elapsed||0)*1000,done:false,win:null};
+    $('game-tag').textContent=G.g.name;
+    $('game-result').hidden=true; setGameButtons(false);
+    /* 動きを減らす設定の時は、流さずに結果だけ出す */
+    if(calm){ paintGame(G.g.dur+1); finishGame(); return; }
+    gRaf=requestAnimationFrame(frameGame);
+  }
+  function closeGame(){ cancelAnimationFrame(gRaf); G=null; try{ game.close(); }catch(e){ game.removeAttribute('open'); } }
+  $('game-open').addEventListener('click',function(){
+    if(theme()!=='dopa') return;
+    game.removeAttribute('data-mismatch');
+    try{ game.showModal(); }catch(e){ game.setAttribute('open',''); }
+    startRound();
+  });
+  $('game-close').addEventListener('click',closeGame);
+  game.addEventListener('close',function(){ cancelAnimationFrame(gRaf); G=null; });
+  $('game-skip').addEventListener('click',function(){ if(G && !G.done){ G.t0=performance.now()-(G.g.dur+.5)*1000; if(calm) finishGame(); } });
+  $('game-again').addEventListener('click',function(){ startRound(); });
+  /* 「飲んだ！」で、決まった人に1杯足して戻る（全員の合計の節目ならお祝いも出る） */
+  $('game-drank').addEventListener('click',function(){
+    if(!G || !G.win) return;
+    var who=G.win.i;
+    closeGame();
+    tapEv=true; change(who,1,true); tapEv=null;
+  });
+  window.addEventListener('resize',function(){
+    if(!G || !game.open) return;
+    var el2=(performance.now()-G.t0)/1000, wasDone=G.done, k=G.kind, tg=G.target;
+    startRound(k,tg,wasDone?999:el2);
   });
 
   buildRows(); buildTRows(); rebuild();
