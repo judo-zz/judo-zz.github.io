@@ -128,7 +128,7 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
 .shp{flex:none;width:.6em;height:.6em;fill:#fff}
 .bn{font-family:var(--font-num);font-weight:700;font-size:.86em}
 </style>
-<div class="stage">
+<div class="stage" id="stage">
   <main class="lanes" id="lanes" aria-label="カウント"></main>
   <button type="button" class="more" id="more" hidden></button>
 </div>
@@ -271,14 +271,10 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
       <span class="lbl" id="mode-label">暗い店内モード</span>
       <button type="button" class="switch" id="mode" role="switch" aria-checked="false" aria-labelledby="mode-label"></button>
     </div>
-    <div class="item" id="sound-item" hidden>
-      <span class="lbl" id="sound-label">音を鳴らす<small>タップと、正の字ができた時</small></span>
-      <button type="button" class="switch" id="sound" role="switch" aria-checked="true" aria-labelledby="sound-label"></button>
-    </div>
   </div>
-  <p class="foot">数え方や記録はどの見た目でも同じです。ドパドパは光る演出と音が入ります（端末の「視差効果を減らす」設定がオンの時は、光る演出を止めます）。</p>
+  <p class="foot">数え方や記録はどの見た目でも同じです。ドパドパは光る演出が入り、全員の合計が10杯、15杯、20杯…と5杯増えるごとにお祝いします（端末の「視差効果を減らす」設定がオンの時は、動く演出を止めます）。音は出ません。</p>
   <p class="cap">数え方</p>
-  <p class="foot" style="margin-top:0">正の字は1画で1杯、5杯で1文字です。種類が2つ以上あるときは、丸・四角・三角・ひし形の印で種類を見分けます。合計のmlは1杯30mlで計算しています。</p>
+  <p class="foot" style="margin-top:0">正の字は1画で1杯、5杯で1文字です（カワイイではハートで数え、大きいハートが5杯、小さいハートが1杯）。種類が2つ以上あるときは、丸・四角・三角・ひし形の印で種類を見分けます。合計のmlは1杯30mlで計算しています。</p>
   <p class="cap">リセット</p>
   <div class="group"><button type="button" class="reset" id="reset">全員0杯に戻す</button></div>
   <p class="foot">リセットも「1つ戻す」で取り消せます。</p>
@@ -347,6 +343,12 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
 :root[data-theme="kawaii"] .num.tick{animation:kbounce .28s cubic-bezier(.3,1.7,.5,1)}
 @keyframes kbounce{from{transform:scale(.7)}}
 :root[data-theme="kawaii"] .sei{stroke:var(--k-ink);stroke-linecap:round}
+.hrt{flex:none;width:.9em;height:.9em;overflow:visible;fill:var(--k-pop,#d6186a);stroke:var(--k-out,#fff);stroke-width:2;paint-order:stroke}
+.hrt.big{width:1.25em;height:1.25em}
+.hrt text{font-family:var(--font-body);font-weight:900;font-size:11px;fill:var(--k-out,#fff);stroke:none}
+.hrt.pop{animation:hpop .3s cubic-bezier(.3,1.7,.5,1)}
+@keyframes hpop{from{transform:scale(0)}}
+:root[data-theme="kawaii"] .times{color:var(--k-pop)}
 :root[data-theme="kawaii"] .lane .shp{fill:var(--k-ink)}
 :root[data-theme="kawaii"] .chip{background:#ffd645;color:#3b1e33}
 :root[data-theme="kawaii"] .chip svg{fill:#3b1e33}
@@ -412,6 +414,16 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
 .fx-cutin{left:50%;top:50%;width:64px;height:64px;width:clamp(44px,86cqh,150px);height:clamp(44px,86cqh,150px);animation:fxcut .85s ease-out forwards}
 .fx-cutin svg{display:block;width:100%;height:100%;fill:none;stroke:#fff3a8;stroke-width:3.4;stroke-linecap:square;filter:drop-shadow(0 0 6px #ffb300) drop-shadow(0 3px 0 #7a2b00)}
 @keyframes fxcut{0%{transform:translate(-50%,-50%) scale(2.4);opacity:0}18%{transform:translate(-50%,-50%) scale(1);opacity:1}70%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scale(1.15);opacity:0}}
+.party{position:absolute;left:0;top:0;right:0;bottom:0;z-index:3;pointer-events:none;overflow:hidden;display:grid;place-items:center}
+.party-dim{position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(10,4,16,.6);animation:pdim 2.3s ease-out forwards}
+@keyframes pdim{0%{opacity:0}12%{opacity:1}80%{opacity:1}100%{opacity:0}}
+.party-sweep{position:absolute;left:0;top:0;right:0;bottom:0;mix-blend-mode:screen;background:linear-gradient(100deg,transparent 0,rgba(255,40,90,.55) 18%,rgba(255,200,0,.55) 34%,rgba(60,255,130,.55) 50%,rgba(60,170,255,.55) 66%,rgba(200,90,255,.55) 82%,transparent 100%) 130% 0/260% 100% no-repeat;animation:fxsweep 1.3s ease-out forwards}
+.party-card{position:relative;text-align:center;line-height:1.05;font-family:'Dela Gothic One','M PLUS 1p',sans-serif;transform:rotate(-3deg);animation:pcard 2.3s cubic-bezier(.2,1.4,.4,1) forwards}
+.party-card .s{display:block;font-size:24px;color:#fff3d6;text-shadow:0 2px 0 #5a1c00,0 0 10px rgba(255,160,0,.7)}
+.party-card .b{display:block;font-size:clamp(72px,30vw,170px);color:#ffd23d;background:linear-gradient(180deg,#fffbd6 0%,#ffe27a 28%,#ffb300 58%,#ff8a00 72%,#ffe9a0 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 0 #5a1c00) drop-shadow(0 0 14px rgba(255,170,0,.7))}
+.party-card .u{font-size:.36em;margin-left:.08em}
+.party-card .e{display:block;font-size:30px;color:#ffd23d;text-shadow:0 2px 0 #5a1c00,0 0 10px rgba(255,160,0,.7)}
+@keyframes pcard{0%{transform:scale(2.6) rotate(-8deg);opacity:0}13%{transform:scale(1) rotate(-3deg);opacity:1}20%{transform:scale(1.08) rotate(-3deg)}28%{transform:scale(1) rotate(-3deg)}82%{transform:scale(1) rotate(-3deg);opacity:1}100%{transform:scale(1.2) rotate(-3deg);opacity:0}}
 </style>
 
 <script>
@@ -424,7 +436,7 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
   /* _K はカワイイ用のパステル、_N はドパドパ用のネオン。どの見た目でも「同じ人は同じ色み」を保つ */
   var TILES_K=['#ffc2cf','#bfe0ff','#c5efcf','#dcc8ff','#ffd2b8','#bdeee6','#ffbfe6','#c9d0ff','#ffe9a8','#b8ecf2'];
   var TILES_N=['#ff5a6a','#55aaff','#55f08f','#cc88ff','#ff9148','#33e6c8','#ff66b5','#8794ff','#ffd23d','#44e2ff'];
-  var THEMES=['flat','kawaii','dopa'], TKEY='tequila-counter-v1-theme', SKEY='tequila-counter-v1-sound';
+  var THEMES=['flat','kawaii','dopa'], TKEY='tequila-counter-v1-theme';
   var $=function(id){ return document.getElementById(id); };
   function clampN(v){ v=parseInt(v,10); if(isNaN(v)) v=4; return Math.min(MAX,Math.max(MIN,v)); }
   function clampT(v){ v=parseInt(v,10); if(isNaN(v)) v=1; return Math.min(TMAX,Math.max(1,v)); }
@@ -574,7 +586,7 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
       var on=b.getAttribute('data-t')===t; b.setAttribute('aria-checked',on?'true':'false'); b.tabIndex=on?0:-1;
       if(on && focus) b.focus();
     });
-    $('mode-item').hidden=t==='dopa'; $('sound-item').hidden=t!=='dopa';
+    $('mode-item').hidden=t==='dopa';
     if(keep){ try{ localStorage.setItem(TKEY,t); }catch(e){} }
     if(lanes.length){ layout(); }
   }
@@ -586,29 +598,6 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
       if(to>=0){ e.preventDefault(); setTheme(themeBtns[to].getAttribute('data-t'),true,true); }
     });
   });
-  /* ドパドパの音。初めて鳴らすのは必ずタップの中（ブラウザの決まり） */
-  var soundBtn=$('sound'), soundOn=true, actx=null;
-  try{ soundOn=localStorage.getItem(SKEY)!=='off'; }catch(e){}
-  soundBtn.setAttribute('aria-checked',soundOn?'true':'false');
-  soundBtn.addEventListener('click',function(){
-    soundOn=!soundOn; soundBtn.setAttribute('aria-checked',soundOn?'true':'false');
-    try{ localStorage.setItem(SKEY,soundOn?'on':'off'); }catch(e){}
-    if(soundOn) sndTap();
-  });
-  function tone(type,f0,f1,at,dur,vol){
-    if(!soundOn) return;
-    try{
-      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
-      actx=actx||new AC(); if(actx.state==='suspended') actx.resume();
-      var o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime+at;
-      o.type=type; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(f1,t+dur);
-      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.012); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+dur+.03);
-    }catch(e){}
-  }
-  function sndTap(){ tone('square',660,1320,0,.08,.05); tone('triangle',1320,1980,.05,.07,.04); }
-  function sndDone(){ for(var i=0;i<3;i++) tone('sawtooth',500,2400,i*.15,.14,.045); tone('square',1568,1568,.46,.1,.04); tone('square',2093,2093,.56,.24,.04); }
-
   /* 暗い店内モード */
   var modeBtn=$('mode');
   function setMode(dark,keep){
@@ -624,6 +613,7 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
   /* 種類は色でなく形で見分ける（タイルの色は人のもの）: 丸・四角・三角・ひし形 */
   var SHAPES=['<circle cx="12" cy="12" r="9.5"/>','<rect x="3.5" y="3.5" width="17" height="17"/>','<path d="M12 2.5 22.5 21h-21z"/>','<path d="M12 1.5 22.5 12 12 22.5 1.5 12z"/>'];
   function shape(t){ return '<svg class="shp" viewBox="0 0 24 24" aria-hidden="true">'+SHAPES[t]+'</svg>'; }
+  var HEART='M12 21s-7.5-4.6-9.6-9.3C.9 8.2 2.9 4.5 6.6 4.5c2.1 0 3.6 1.1 5.4 3.2 1.8-2.1 3.3-3.2 5.4-3.2 3.7 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z';
   /* 正の字: 書き順どおりの5画。1画=1杯 */
   var STROKES=['M4 4.5H20','M12 4.5V19.5','M12 12H19','M6.5 12V19.5','M3 19.5H21'];
   function sei(k,draw){
@@ -631,28 +621,39 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
     for(var j=0;j<k;j++) h+='<path d="'+STROKES[j]+'" pathLength="1"'+(draw&&j===k-1?' class="draw"':'')+'/>';
     return h+'</svg>';
   }
-  function seiRun(c,draw){
-    var full=Math.floor(c/5), rem=c%5, h='', j;
-    for(j=0;j<full;j++) h+=sei(5,draw&&rem===0&&j===full-1);
-    if(rem) h+=sei(rem,draw);
+  /* カワイイはハートで数える: 「5」入りの大きいハート=5杯、小さいハート=1杯（色でなく大きさと数字で見分ける） */
+  function heart(big,pop){
+    return '<svg class="hrt'+(big?' big':'')+(pop?' pop':'')+'" viewBox="0 0 24 24"><path d="'+HEART+'"/>'+(big?'<text x="12" y="15.8" text-anchor="middle">5</text>':'')+'</svg>';
+  }
+  /* 杯数を並べる: full個の「5杯のしるし」＋端数。しるしは見た目で変わる（正の字／ハート） */
+  function unitRun(c,draw){
+    var full=Math.floor(c/5), rem=c%5, h='', j, kw=theme()==='kawaii';
+    for(j=0;j<full;j++) h+= kw ? heart(true,draw&&rem===0&&j===full-1) : sei(5,draw&&rem===0&&j===full-1);
+    if(kw){ for(j=0;j<rem;j++) h+=heart(false,draw&&j===rem-1); }
+    else if(rem) h+=sei(rem,draw);
     return h;
   }
-  /* 1種類: 正の字（入りきらない時は「正×個数」）。複数種類: 形＋正の字（入りきらない時は形＋数字）。
+  /* まとめた形: しるし1つ＋「×個数」＋端数 */
+  function unitPacked(c,draw){
+    var full=Math.floor(c/5), rem=c%5, kw=theme()==='kawaii', h, j;
+    if(full<2) return unitRun(c,draw);
+    h=(kw?heart(true,draw&&rem===0):sei(5,draw&&rem===0))+'<span class="times">×'+full+'</span>';
+    if(kw){ for(j=0;j<rem;j++) h+=heart(false,draw&&j===rem-1); }
+    else if(rem) h+=sei(rem,draw);
+    return h;
+  }
+  /* 1種類: 正の字かハート（入りきらない時は「しるし×個数」）。複数種類: 形＋しるし（入りきらない時は形＋数字）。
      FULL_MAX杯を超える分は、並べて測るまでもなく最初からまとめる */
   function tallyHTML(k,drawT,hint,packed){
     if(sum(k)===0) return hint?'<span class="hint">タップで1杯</span>':'';
     var h='', t, c;
     for(t=0;t<TMAX;t++) if(k[t]>FULL_MAX) packed=true;
     if(!multi()){
-      c=k[0]; var full=Math.floor(c/5), rem=c%5, draw=drawT===0;
-      if(!(packed && full>1)) return seiRun(c,draw);
-      h=sei(5,draw&&rem===0)+'<span class="times">×'+full+'</span>';
-      if(rem) h+=sei(rem,draw);
-      return h;
+      return packed ? unitPacked(k[0],drawT===0) : unitRun(k[0],drawT===0);
     }
     for(t=0;t<state.types.length;t++){
       c=k[t]; if(!c) continue;
-      h+='<span class="bk">'+shape(t)+(packed?'<span class="bn">'+c+'</span>':seiRun(c,drawT===t))+'</span>';
+      h+='<span class="bk">'+shape(t)+(packed?'<span class="bn">'+c+'</span>':unitRun(c,drawT===t))+'</span>';
     }
     return h;
   }
@@ -669,7 +670,7 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
   }
 
   /* タップの演出。見た目ごとに違う。押した気持ちよさのための演出で、杯数が多いほど派手になることはない */
-  var tapEv=null, lastFlash=0, HEART='M12 21s-7.5-4.6-9.6-9.3C.9 8.2 2.9 4.5 6.6 4.5c2.1 0 3.6 1.1 5.4 3.2 1.8-2.1 3.3-3.2 5.4-3.2 3.7 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z';
+  var tapEv=null, lastFlash=0;
   function addFx(root,cls,x,y,vars,html){
     var f=el('span','fx '+cls), key;
     if(html) f.innerHTML=html;
@@ -688,7 +689,6 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
   function effects(k,ev,made5){
     var th=theme(), root=k.root, r=root.getBoundingClientRect(), real=ev && ev!==true && !(ev.clientX===0 && ev.clientY===0);
     var x=real? ev.clientX-r.left : r.width/2, y=real? ev.clientY-r.top : r.height/2;
-    if(th==='dopa'){ if(made5) sndDone(); else sndTap(); }
     if(calm) return;
     if(th!=='dopa') ripple(root,real?ev:null);
     if(th==='kawaii'){
@@ -706,6 +706,20 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
         addFx(root,'fx-cutin',0,0,{},'<svg viewBox="0 0 24 24"><path d="M4 4.5H20M12 4.5V19.5M12 12H19M6.5 12V19.5M3 19.5H21"/></svg>');
       }
     }
+  }
+
+  /* 全員のお祝い: 画面（タイルの並び）全体に虹の帯と「全員で◯杯」。強い点滅は使わず、2秒ほどで消える。操作のじゃまはしない */
+  function celebrate(total){
+    var stage=$('stage'), old=stage.querySelector('.party'), box=el('div','party'), card=el('div','party-card');
+    if(old) old.remove();
+    box.setAttribute('role','status');
+    box.appendChild(el('span','party-dim')); box.appendChild(el('span','party-sweep'));
+    card.appendChild(el('span','s','全員で'));
+    var b=el('span','b',String(total)); b.appendChild(el('span','u','杯')); card.appendChild(b);
+    card.appendChild(el('span','e','達成！'));
+    box.appendChild(card); stage.appendChild(box);
+    if(!calm){ var r=stage.getBoundingClientRect(); burst(box,'fx-spark',r.width/2,r.height/2,22,Math.min(r.width,r.height)*.55); }
+    setTimeout(function(){ box.remove(); },2300);
   }
 
   function buildLanes(){
@@ -948,7 +962,13 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
     var k=lanes[i];
     if(d>0 && k){
       k.num.classList.remove('tick'); void k.num.offsetWidth; k.num.classList.add('tick');
-      if(tapEv) effects(k,tapEv,v%5===0);
+      if(tapEv){
+        /* ドパドパ: 全員の合計が10杯以上の5の倍数に届いたら、みんなでお祝い（個人の演出より優先） */
+        var tot=0; for(var q=0;q<state.n;q++) tot+=state.people[q].count;
+        var party=theme()==='dopa' && tot>=10 && tot%5===0;
+        effects(k,tapEv,v%5===0 && !party);
+        if(party) celebrate(tot);
+      }
       try{ if(navigator.vibrate) navigator.vibrate(12); }catch(e){}
     }
   }
