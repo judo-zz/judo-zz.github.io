@@ -50,7 +50,7 @@ button:disabled{cursor:default}
 .bar h1{margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-size:clamp(15px,4.6vw,18px);line-height:1.3}
 .total{flex:none;display:flex;align-items:baseline;gap:5px;margin:0;padding:0 16px 6px;background:var(--bar);color:#fff;line-height:1.1}
 .total .lbl{font-size:12px;opacity:.75;margin-right:auto}
-.total .n{font-family:var(--font-num);font-weight:400;font-size:28px;font-variant-numeric:tabular-nums}
+.total .n{font-family:var(--font-num);font-weight:700;font-size:28px;font-variant-numeric:tabular-nums}
 .total .u{font-size:12px}
 .total .ml{font-size:11px;opacity:.75;margin-left:4px}
 @media (max-height:560px){.bar{min-height:36px}.total{padding-bottom:3px}.total .n{font-size:22px}}
@@ -91,7 +91,7 @@ button:disabled{cursor:default}
 @keyframes draw{from{stroke-dashoffset:1}}
 .times{flex:none;font-family:var(--font-num);font-weight:700;font-size:.82em;margin-right:.25em}
 .cnt{grid-area:1/2/3/3;align-self:center;display:flex;align-items:baseline;gap:4px}
-.num{display:inline-block;font-family:var(--font-num);font-weight:400;font-size:44px;font-size:clamp(34px,min(70cqh,32cqw),170px);line-height:1;font-variant-numeric:tabular-nums}
+.num{display:inline-block;font-family:var(--font-num);font-weight:700;font-size:44px;font-size:clamp(34px,min(70cqh,32cqw),170px);line-height:1;font-variant-numeric:tabular-nums}
 .lane[data-d="2"] .num{font-size:40px;font-size:clamp(34px,min(70cqh,28cqw),170px)}
 .lane[data-d="3"] .num{font-size:34px;font-size:clamp(32px,min(70cqh,21cqw),170px)}
 .lane[data-d="4"] .num{font-size:28px;font-size:clamp(28px,min(70cqh,16cqw),170px)}
@@ -208,6 +208,12 @@ button:disabled{cursor:default}
 .rowbtn+.rowbtn{border-top:1px solid var(--hair)}
 .rowbtn:active{background:var(--group)}
 .foot.warn{color:var(--danger)}
+.item[hidden]{display:none}
+.item[hidden]+.item{border-top:0}
+.lbl small{display:block;font-size:12px;color:var(--muted)}
+.res-img{display:block;width:100%;height:auto;background:var(--bar)}
+.rowbtn[hidden]{display:none}
+.rowbtn[hidden]+.rowbtn{border-top:0}
 </style>
 <dialog id="sheet" aria-labelledby="sheet-title">
   <div class="sheet-head">
@@ -261,22 +267,33 @@ button:disabled{cursor:default}
     <h2 id="res-title">結果</h2>
     <button type="button" class="done" id="res-close">完了</button>
   </div>
-  <p class="cap">結果の文</p>
-  <div class="group"><textarea class="res-text" id="res-text" aria-label="結果の文" spellcheck="false"></textarea></div>
-  <p class="foot" id="res-count" aria-live="polite"></p>
-  <p class="cap" id="res-parts-cap">内訳</p>
-  <div class="group" id="res-parts-box">
-    <div class="item">
+  <p class="cap">文と画像の設定</p>
+  <div class="group">
+    <div class="item" id="res-parts-item">
       <span class="lbl" id="parts-label">種類ごとの杯数を入れる</span>
       <button type="button" class="switch" id="res-parts" role="switch" aria-checked="true" aria-labelledby="parts-label"></button>
     </div>
+    <div class="item">
+      <span class="lbl" id="anon-label">名前を伏せる<small>Aさん、Bさん…に置き換えます</small></span>
+      <button type="button" class="switch" id="res-anon" role="switch" aria-checked="false" aria-labelledby="anon-label"></button>
+    </div>
   </div>
-  <p class="cap">送る</p>
+  <p class="foot" id="res-note" aria-live="polite">設定を切り替えると、文と画像を作り直します。</p>
+  <p class="cap">結果の文</p>
+  <div class="group"><textarea class="res-text" id="res-text" aria-label="結果の文" spellcheck="false"></textarea></div>
+  <p class="foot" id="res-count" aria-live="polite"></p>
   <div class="group">
-    <button type="button" class="rowbtn" id="res-copy">コピー</button>
+    <button type="button" class="rowbtn" id="res-copy">文をコピー</button>
     <a class="rowbtn" id="res-post" href="https://x.com/intent/tweet" target="_blank" rel="noopener">Xにポスト</a>
   </div>
-  <p class="foot" id="res-note" aria-live="polite">文は上の欄で自由に直せます。「Xにポスト」はXの投稿画面を開くだけで、勝手には投稿しません。</p>
+  <p class="foot">文は上の欄で自由に直せます。「Xにポスト」はXの投稿画面を開くだけで、勝手には投稿しません。</p>
+  <p class="cap">結果の画像</p>
+  <div class="group"><img class="res-img" id="res-img" alt="結果の画像。人ごとの杯数を色つきの帯で並べたもの" width="1080" height="1350"></div>
+  <div class="group" id="res-img-actions">
+    <button type="button" class="rowbtn" id="res-share" hidden>画像を共有</button>
+    <button type="button" class="rowbtn" id="res-save">画像を保存</button>
+  </div>
+  <p class="foot" id="res-img-note">画像は長押し（パソコンは右クリック）でも保存できます。「Xにポスト」では画像は付かないので、保存した画像を投稿画面で添付してください。</p>
   <div class="end"></div>
 </dialog>
 
@@ -798,11 +815,21 @@ button:disabled{cursor:default}
     saveAll(); refresh(-1,-1);
   });
 
-  /* 結果: 杯数の多い順の文を作り、コピーするかXの投稿画面に渡す */
-  var res=$('res'), resText=$('res-text'), resParts=$('res-parts'), resCopy=$('res-copy'), resNote=$('res-note'), copyTimer=null;
-  var NOTE=resNote.textContent, SHARE_URL='', edited=false, partsArmed=false;
+  /* 結果: 杯数の多い順の文と画像を作る。文はコピーかXの投稿画面へ、画像は保存か共有へ */
+  var res=$('res'), resText=$('res-text'), resParts=$('res-parts'), resAnon=$('res-anon'), resCopy=$('res-copy'), resNote=$('res-note'), resImg=$('res-img'), copyTimer=null;
+  var NOTE=resNote.textContent, SHARE_URL='', edited=false, armed=null, inFrame=true;
   /* 自分のサーバーに置いた時だけ、ポストにこのページのURLを付ける（プレビュー枠の中では付けない） */
-  try{ if(window.self===window.top && /^https?:$/.test(location.protocol)) SHARE_URL=location.origin+location.pathname; }catch(e){}
+  try{ inFrame=window.self!==window.top; if(!inFrame && /^https?:$/.test(location.protocol)) SHARE_URL=location.origin+location.pathname; }catch(e){}
+  function isOn(btn){ return btn.getAttribute('aria-checked')==='true'; }
+  /* 名前を伏せる時は、タイルの並び順に Aさん、Bさん… */
+  function shownName(i){ return isOn(resAnon) ? String.fromCharCode(65+i)+'さん' : label(i); }
+  function ranking(){
+    var order=[], i;
+    for(i=0;i<state.n;i++) order.push(i);
+    order.sort(function(a,b){ return state.people[b].count-state.people[a].count || a-b; });
+    return order;
+  }
+  function grandTotal(){ var t=0; for(var i=0;i<state.n;i++) t+=state.people[i].count; return t; }
   /* Xの数え方: 全角などは2、半角英数などは1 */
   function xLen(s){
     var n=0;
@@ -813,12 +840,10 @@ button:disabled{cursor:default}
     return n;
   }
   function resultText(){
-    var m=multi(), parts=m && resParts.getAttribute('aria-checked')==='true', order=[], total=0, i, t;
-    for(i=0;i<state.n;i++){ order.push(i); total+=state.people[i].count; }
-    order.sort(function(a,b){ return state.people[b].count-state.people[a].count || a-b; });
+    var parts=multi() && isOn(resParts), total=grandTotal(), t;
     var lines=['テキーラカウンターの結果'];
-    order.forEach(function(i){
-      var p=state.people[i], line=label(i)+' '+p.count+'杯', bits=[];
+    ranking().forEach(function(i){
+      var p=state.people[i], line=shownName(i)+' '+p.count+'杯', bits=[];
       if(parts && p.count>0){
         for(t=0;t<state.types.length;t++) if(p.k[t]) bits.push(tlabel(t)+p.k[t]);
         line+='（'+bits.join('／')+'）';
@@ -837,29 +862,152 @@ button:disabled{cursor:default}
     $('res-post').href=href;
     resText.style.height='auto'; resText.style.height=Math.max(200,resText.scrollHeight+2)+'px';
   }
-  function fillRes(){ resText.value=resultText(); edited=false; partsArmed=false; resNote.textContent=NOTE; syncRes(); }
+  function fillRes(){ resText.value=resultText(); edited=false; armed=null; resNote.textContent=NOTE; syncRes(); }
+
+  /* ---- 結果の画像（1080px幅のPNG）。画面と同じ色の帯を、杯数の多い順に並べる ---- */
+  var imgUrl='', imgBlob=null, imgFile=null, imgJob=0;
+  var F_JP='"M PLUS 1p","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif', F_NUM='"Lato","Helvetica Neue",sans-serif';
+  function fitFont(ctx,text,weight,size,min,family,maxW){
+    ctx.font=weight+' '+size+'px '+family;
+    while(size>min && ctx.measureText(text).width>maxW){ size-=2; ctx.font=weight+' '+size+'px '+family; }
+    return size;
+  }
+  function drawSei(ctx,x,y,size,k){
+    var u=size/24, seg=[[4,4.5,20,4.5],[12,4.5,12,19.5],[12,12,19,12],[6.5,12,6.5,19.5],[3,19.5,21,19.5]];
+    ctx.lineWidth=3*u; ctx.lineCap='square'; ctx.strokeStyle='#fff';
+    for(var j=0;j<k;j++){ ctx.beginPath(); ctx.moveTo(x+seg[j][0]*u,y+seg[j][1]*u); ctx.lineTo(x+seg[j][2]*u,y+seg[j][3]*u); ctx.stroke(); }
+  }
+  function drawShape(ctx,t,x,y,size){
+    var h=size/2; ctx.fillStyle='#fff'; ctx.beginPath();
+    if(t===0) ctx.arc(x+h,y+h,h,0,Math.PI*2);
+    else if(t===1) ctx.rect(x,y,size,size);
+    else if(t===2){ ctx.moveTo(x+h,y); ctx.lineTo(x+size,y+size); ctx.lineTo(x,y+size); ctx.closePath(); }
+    else { ctx.moveTo(x+h,y); ctx.lineTo(x+size,y+h); ctx.lineTo(x+h,y+size); ctx.lineTo(x,y+h); ctx.closePath(); }
+    ctx.fill();
+  }
+  function paint(canvas){
+    var W=1080, PAD=56, n=state.n, m=multi(), order=ranking(), total=grandTotal();
+    var rowH=n<=5?136:(n<=8?114:100), headH=260, footH=92, H=headH+n*rowH+footH;
+    canvas.width=W; canvas.height=H;
+    var ctx=canvas.getContext('2d'), d=new Date(), x, y, r, t;
+    ctx.fillStyle='#263238'; ctx.fillRect(0,0,W,H);
+    ctx.textBaseline='alphabetic'; ctx.fillStyle='#fff';
+    ctx.textAlign='left'; ctx.font='700 50px '+F_JP; ctx.fillText('テキーラカウンター',PAD,96);
+    ctx.textAlign='right'; ctx.globalAlpha=.8; ctx.font='400 30px '+F_NUM;
+    ctx.fillText(d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate(),W-PAD,94);
+    ctx.textAlign='left'; ctx.font='400 30px '+F_JP; ctx.fillText('合計',PAD,212); ctx.globalAlpha=1;
+    ctx.font='700 104px '+F_NUM; x=PAD+92; ctx.fillText(String(total),x,220); x+=ctx.measureText(String(total)).width+12;
+    ctx.font='700 34px '+F_JP; ctx.fillText('杯',x,220);
+    ctx.textAlign='right'; ctx.globalAlpha=.8; ctx.font='400 30px '+F_NUM; ctx.fillText('約'+(total*ML).toLocaleString('ja-JP')+'ml',W-PAD,214); ctx.globalAlpha=1;
+    for(r=0;r<n;r++){
+      var i=order[r], p=state.people[i], top=headH+r*rowH, mid=top+rowH/2, cStr=String(p.count);
+      ctx.fillStyle=TILES[i]; ctx.fillRect(0,top,W,rowH); ctx.fillStyle='#fff';
+      /* 杯数（右） */
+      ctx.textAlign='right'; ctx.font='700 30px '+F_JP; ctx.fillText('杯',W-PAD,mid+30);
+      var cSize=fitFont(ctx,cStr,'700',rowH>=114?88:76,40,F_NUM,300);
+      ctx.fillText(cStr,W-PAD-44,mid+cSize*.36);
+      var leftW=W-PAD*2-44-ctx.measureText(cStr).width-40, sub=p.count>0;
+      /* 名前（左） */
+      ctx.textAlign='left';
+      var nm=shownName(i), nSize=fitFont(ctx,nm,'700',rowH>=114?44:38,22,F_JP,leftW);
+      ctx.fillText(nm,PAD,sub?mid-8:mid+nSize*.36);
+      if(!sub) continue;
+      /* 内訳（名前の下）: 1種類なら正の字、複数なら形＋数字 */
+      var sy=mid+12, sz=rowH>=114?34:30;
+      x=PAD;
+      if(!m){
+        var full=Math.floor(p.count/5), rem=p.count%5, step=sz*1.28, glyphs=full+(rem?1:0);
+        if(glyphs*step<=leftW){ for(t=0;t<full;t++){ drawSei(ctx,x,sy,sz,5); x+=step; } if(rem) drawSei(ctx,x,sy,sz,rem); }
+        else{
+          drawSei(ctx,x,sy,sz,5); x+=step; ctx.fillStyle='#fff'; ctx.font='700 '+Math.round(sz*.8)+'px '+F_NUM;
+          ctx.fillText('×'+full,x,sy+sz*.82); x+=ctx.measureText('×'+full).width+sz*.5; if(rem) drawSei(ctx,x,sy,sz,rem);
+        }
+      }else{
+        var fsz=fitFont(ctx,'0','700',Math.round(sz*.86),16,F_NUM,999), gap=18, need=0, bits=[];
+        for(t=0;t<state.types.length;t++) if(p.k[t]){ bits.push(t); need+=sz*.62+8+ctx.measureText(String(p.k[t])).width+gap; }
+        var sc=need>leftW?leftW/need:1;
+        ctx.font='700 '+Math.max(14,Math.floor(fsz*sc))+'px '+F_NUM;
+        bits.forEach(function(t){
+          var s2=sz*.62*sc; drawShape(ctx,t,x,sy+sz*.5-s2/2,s2); x+=s2+8*sc;
+          ctx.fillStyle='#fff'; ctx.fillText(String(p.k[t]),x,sy+sz*.5+fsz*sc*.36); x+=ctx.measureText(String(p.k[t])).width+gap*sc;
+        });
+      }
+    }
+    /* 凡例（複数種類の時）とハッシュタグ */
+    y=headH+n*rowH; ctx.fillStyle='#fff'; ctx.textAlign='left'; x=PAD;
+    if(m){
+      ctx.font='400 26px '+F_JP;
+      var legW=0; for(t=0;t<state.types.length;t++) legW+=20+10+ctx.measureText(tlabel(t)).width+28;
+      var ls=Math.min(1,(W-PAD*2-330)/legW); ctx.font='400 '+Math.max(15,Math.floor(26*ls))+'px '+F_JP;
+      for(t=0;t<state.types.length;t++){ drawShape(ctx,t,x,y+footH/2-10*ls,20*ls); x+=20*ls+10*ls; ctx.fillStyle='#fff'; ctx.fillText(tlabel(t),x,y+footH/2+9*ls); x+=ctx.measureText(tlabel(t)).width+28*ls; }
+    }
+    ctx.textAlign='right'; ctx.globalAlpha=.8; ctx.font='400 26px '+F_JP; ctx.fillText('#テキーラカウンター',W-PAD,y+footH/2+9); ctx.globalAlpha=1;
+  }
+  /* 画像に使う文字のフォントを先に読み込んでから描く（読めなくても2.5秒で描く） */
+  function renderImg(){
+    var job=++imgJob, canvas=document.createElement('canvas'), started=false;
+    function go(){
+      if(started || job!==imgJob) return; started=true;
+      try{ paint(canvas); }catch(e){ return; }
+      resImg.width=canvas.width; resImg.height=canvas.height;
+      var done=function(blob){
+        if(job!==imgJob || !blob) return;
+        if(imgUrl){ try{ URL.revokeObjectURL(imgUrl); }catch(e){} }
+        imgBlob=blob; imgUrl=URL.createObjectURL(blob); resImg.src=imgUrl;
+        try{ imgFile=new File([blob],'tequila-counter.png',{type:'image/png'}); }catch(e){ imgFile=null; }
+        var can=false; try{ can=!inFrame && !!imgFile && !!navigator.canShare && navigator.canShare({files:[imgFile]}); }catch(e){}
+        $('res-share').hidden=!can;
+      };
+      try{ canvas.toBlob(done,'image/png'); }catch(e){}
+    }
+    var text='テキーラカウンター合計杯約#', i;
+    for(i=0;i<state.n;i++) text+=shownName(i);
+    for(i=0;i<state.types.length;i++) text+=tlabel(i);
+    try{
+      Promise.all([document.fonts.load('700 40px "M PLUS 1p"',text),document.fonts.load('400 26px "M PLUS 1p"',text),
+                   document.fonts.load('700 80px "Lato"','0123456789×'),document.fonts.load('400 30px "Lato"','0123456789.,ml')]).then(go,go);
+    }catch(e){ go(); }
+    setTimeout(go,2500);
+  }
+  /* プレビュー枠の中では保存も共有も使えないので、ボタンを出さず長押しだけ案内する */
+  if(inFrame) $('res-img-actions').hidden=true;
+  function downloadImg(){
+    if(!imgUrl) return;
+    var a=document.createElement('a'); a.href=imgUrl; a.download='tequila-counter.png';
+    res.appendChild(a); a.click(); a.remove();
+  }
+  $('res-save').addEventListener('click',downloadImg);
+  $('res-share').addEventListener('click',function(){
+    if(!imgFile) return;
+    try{ navigator.share({files:[imgFile]}).catch(function(e){ if(!e || e.name!=='AbortError') downloadImg(); }); }
+    catch(e){ downloadImg(); }
+  });
+
   $('result').addEventListener('click',function(){
-    var m=multi(); $('res-parts-box').hidden=!m; $('res-parts-cap').hidden=!m;
-    resCopy.textContent='コピー'; fillRes();
+    $('res-parts-item').hidden=!multi();
+    resCopy.textContent='文をコピー'; fillRes(); renderImg();
     try{ res.showModal(); }catch(e){ res.setAttribute('open',''); }
     syncRes();
   });
   $('res-close').addEventListener('click',function(){ try{ res.close(); }catch(e){ res.removeAttribute('open'); } });
-  resText.addEventListener('input',function(){ edited=true; partsArmed=false; syncRes(); });
-  /* 内訳の切り替えは文を作り直す。手で直した文がある時は、黙って消さずに一度止めて知らせる */
-  resParts.addEventListener('click',function(){
-    if(edited && !partsArmed){
-      partsArmed=true;
-      resNote.textContent='文を手で直しています。切り替えると自動の文に作り直され、直した内容は消えます。よければもう一度押してください。';
-      return;
-    }
-    resParts.setAttribute('aria-checked', resParts.getAttribute('aria-checked')==='true'?'false':'true');
-    fillRes();
-  });
+  resText.addEventListener('input',function(){ edited=true; armed=null; syncRes(); });
+  /* 設定の切り替えは文を作り直す。手で直した文がある時は、黙って消さずに一度止めて知らせる */
+  function setting(btn){
+    btn.addEventListener('click',function(){
+      if(edited && armed!==btn){
+        armed=btn;
+        resNote.textContent='文を手で直しています。切り替えると自動の文に作り直され、直した内容は消えます。よければもう一度押してください。';
+        return;
+      }
+      btn.setAttribute('aria-checked', isOn(btn)?'false':'true');
+      fillRes(); renderImg();
+    });
+  }
+  setting(resParts); setting(resAnon);
   function copied(ok){
     clearTimeout(copyTimer);
-    if(ok){ resCopy.textContent='コピーしました'; copyTimer=setTimeout(function(){ resCopy.textContent='コピー'; },1800); }
-    else{ resText.focus(); resText.select(); resNote.textContent='コピーできませんでした。上の文を選択した状態にしたので、長押し（または右クリック）からコピーしてください。'; }
+    if(ok){ resCopy.textContent='コピーしました'; copyTimer=setTimeout(function(){ resCopy.textContent='文をコピー'; },1800); }
+    else{ resText.focus(); resText.select(); resNote.textContent='コピーできませんでした。文を選択した状態にしたので、長押し（または右クリック）からコピーしてください。'; }
   }
   resCopy.addEventListener('click',function(){
     var text=resText.value, done=false;
