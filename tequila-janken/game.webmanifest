@@ -1,0 +1,1 @@
+{"name": "テキーラじゃんけん｜試作版", "short_name": "テキーラじゃんけん", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any", "lang": "ja", "theme_color": "#200e24", "background_color": "#200e24", "icons": [{"src": "index.icon.png?v=e65f6572f285", "sizes": "1024x1024", "type": "image/png"}]}

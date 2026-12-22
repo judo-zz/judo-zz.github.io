@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#200e24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="テキーラじゃんけん">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>テキーラじゃんけん｜試作版</title>
+<meta name="description" content="3人の手のクセを見抜いて、どこで会計するか決めよう。試作版はフリープレイで何度でも遊べます。">
+<meta property="og:title" content="テキーラじゃんけん｜試作版">
+<meta property="og:description" content="もう1本いく？ それとも会計？ 3人のお客さんと勝負するフリープレイをスマホでお試し。">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:image" content="https://nagopine.net/tequila-janken/poster.png?v=e65f6572f285">
+<meta property="og:url" content="https://nagopine.net/tequila-janken/">
+<link rel="canonical" href="https://nagopine.net/tequila-janken/">
+<meta name="referrer" content="no-referrer">
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.apple-touch-icon.png?v=e65f6572f285" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png?v=e65f6572f285"/>
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#200e24;color:#fff5dc;font:700 16px/1.6 -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic UI",sans-serif}
+body{position:fixed;inset:0}
+@supports (height:100dvh){html,body{height:100dvh}}
+main,#loading,#paper{position:absolute;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+canvas{display:block;outline:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#loading,#paper{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;gap:clamp(6px,1.8vh,20px);background:radial-gradient(ellipse at 50% 43%,#762039 0,#36132d 53%,#200e24 83%)}
+#badge{width:clamp(68px,24vmin,150px);aspect-ratio:1;filter:drop-shadow(0 9px 4px #200e2477);animation:bob 1.8s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-5%) rotate(-4deg)}}
+@media(prefers-reduced-motion:reduce){#badge{animation:none}}
+h1{font-size:clamp(1.15rem,5.6vmin,2.1rem);letter-spacing:.025em;margin:0;color:#fff6df;text-shadow:0 3px #de2045,0 5px #251126}
+h1 span{color:#ffcd49}
+#loadtrack{width:min(71vw,316px);border-radius:100px;border:2px solid #ffeaba;background:#210e1c;height:18px;padding:3px}
+#fill{background:linear-gradient(90deg,#ff3667,#ff9546,#ffcf42);border-radius:100px;height:100%;width:4%;transition:width .2s}
+#note{font-size:1rem;color:#ffde80;max-width:32em;margin:0}
+#tip{font-size:.89rem;color:#ffe3c6;margin:0}
+button,a{border-radius:32px;min-width:5.8rem;min-height:46px;display:inline-flex;justify-content:center;align-items:center;border:2px solid #fff1cc;padding:.48rem .9rem;background:#ff325c;color:white;font:inherit;box-shadow:0 5px #a21840;text-decoration:none;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #44eeec;outline-offset:4px}
+button:active,a:active{transform:translateY(3px)}
+#paper{background:#210c23f7;z-index:2;gap:10px;padding:10px}
+#receipt{max-width:100%;height:auto;max-height:calc(100% - 117px);object-fit:contain;min-height:0;user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default;touch-action:auto}
+#paper p{margin:0;color:#ffdb82;font-size:.92rem}
+#choices{display:flex;gap:12px;justify-content:center;align-items:center;padding-bottom:8px}
+#close{background:#51324b;box-shadow:0 5px #0e0710}
+#download{background:#ffca3d;color:#2b122d;box-shadow:0 5px #ad4f07}
+@media(max-width:355px){button,a{min-width:0;padding:.44rem .74rem}}
+@media(max-height:505px) and (orientation:landscape){
+#paper{display:grid;grid-template-columns:minmax(0,44fr) minmax(0,56fr);grid-template-rows:1fr 1fr}
+#receipt{grid-row:1/3;justify-self:center;max-height:100%}
+#paper p{align-self:end}
+#choices{align-self:start;flex-wrap:wrap}
+#loading{gap:8px}
+}
+</style>
+<link rel="manifest" href="game.webmanifest?v=e65f6572f285">
+<meta property="og:image" content="https://nagopine.net/tequila-janken/poster.png?v=e65f6572f285">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="グラスを掲げるマサさんと、チョキを出すレンさん、パーを出すミオさん">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<main id="frame">
+  <canvas id="canvas" tabindex="0" aria-label="テキーラじゃんけん試作版。フリープレイ。手をタップしてプレイ。A・S・D で手を選択、F で褒める。B でボトル勝負。">ブラウザを更新してお試しください。</canvas>
+</main>
+<section id="loading">
+  <img id="badge" src="index.apple-touch-icon.png?v=e65f6572f285" alt="">
+  <h1>テキーラ<span>じゃんけん</span></h1>
+  <div id="loadtrack" role="progressbar" aria-label="読み込み" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="fill"></div></div>
+  <p id="note" role="status">開店準備中…</p>
+  <p id="tip">試作版　フリープレイ</p>
+  <button id="retry" hidden type="button">もう一度読み込む</button>
+  <noscript>JavaScript を有効にしてお試しください。</noscript>
+</section>
+<section hidden id="paper" role="dialog" aria-modal="true" aria-label="本日の売上伝票">
+  <img id="receipt" alt="本日の売上伝票" draggable="false">
+  <p>画像を長押しして保存できます</p>
+  <div id="choices"><button id="share" type="button" hidden>共有</button><a id="download" download="Tequila-Janken.png">保存</a><button id="close" type="button">閉じる</button></div>
+</section>
+<script src="index.js?v=e65f6572f285"></script>
+<script>
+'use strict';
+// 以前の共有リンクは通常のタイトルへ。告知用パラメータやハッシュは残す。
+try {
+  const here=new URL(location.href);
+  if (here.searchParams.has('daily') || here.searchParams.has('test')) {
+    here.searchParams.delete('daily');
+    here.searchParams.delete('test');
+    history.replaceState(history.state,'',here.href);
+  }
+} catch { /* 埋め込み先で履歴を変更できなくても、モードは本体で固定。 */ }
+const byId=id=>document.getElementById(id);
+const canvas=byId('canvas'), frame=byId('frame'), loading=byId('loading'), paper=byId('paper');
+let playable=false,clock,stopped=false;
+const notice=msg=>{
+  clearTimeout(clock);
+  stopped=true;
+  loading.hidden=false;
+  byId('note').textContent=msg;
+  byId('tip').textContent='Safari か Chrome で開いてください。';
+  byId('loadtrack').hidden=true;
+  byId('retry').hidden=false;
+};
+byId('retry').onclick=()=>location.reload();
+function sizeCanvas(){
+  const w=frame.clientWidth,h=frame.clientHeight;
+  if(w<20||h<20)return;
+  const ratio=Math.min(window.devicePixelRatio||1,Math.sqrt(1390000/(w*h)),1740/Math.max(w,h));
+  const x=Math.round(w*ratio),y=Math.round(h*ratio);
+  if(canvas.width!==x)canvas.width=x;
+  if(canvas.height!==y)canvas.height=y;
+}
+sizeCanvas();
+new ResizeObserver(sizeCanvas).observe(frame);
+window.addEventListener('resize',sizeCanvas);
+window.addEventListener('pageshow',sizeCanvas);
+canvas.addEventListener('contextmenu',ev=>ev.preventDefault());
+canvas.addEventListener('webglcontextlost',()=>notice('描画が中断されました。もう一度開き直してください。'));
+window.dopaReady=()=>{
+  if(stopped)return;
+  clearTimeout(clock);
+  playable=true;
+  loading.hidden=true;
+  canvas.focus({preventScroll:true});
+};
+let receiptFile=null, receiptURL='';
+window.dopaReceipt=(encoded,title='本日の売上伝票')=>{
+  byId('receipt').alt=title;
+  paper.setAttribute('aria-label',title);
+  if(receiptURL)URL.revokeObjectURL(receiptURL);
+  const binary=atob(encoded);
+  const bytes=new Uint8Array(binary.length);
+  for(let i=0;i<bytes.length;++i)bytes[i]=binary.charCodeAt(i);
+  const name=(title==='タワー記念写真'?'Tequila-Janken-Tower-':'Tequila-Janken-')+Date.now()+'.png';
+  receiptFile=new File([bytes],name,{type:'image/png'});
+  receiptURL=URL.createObjectURL(receiptFile);
+  byId('receipt').src=receiptURL;
+  byId('download').href=receiptURL;
+  byId('download').download=name;
+  byId('share').hidden=!(navigator.share&&navigator.canShare&&navigator.canShare({files:[receiptFile]}));
+  paper.hidden=false;
+  canvas.inert=true;
+  byId('close').focus({preventScroll:true});
+};
+byId('share').onclick=async()=>{
+  const data={files:[receiptFile],title:'テキーラじゃんけん'};
+  try{await navigator.share(data);}
+  catch(error){if(error.name!=='AbortError')byId('share').hidden=true;}
+};
+byId('close').onclick=()=>{
+  paper.hidden=true;
+  canvas.inert=false;
+  canvas.focus({preventScroll:true});
+};
+document.addEventListener('keydown',e=>{
+  if(paper.hidden)return;
+  e.stopImmediatePropagation();
+  if(e.key==='Escape')byId('close').click();
+},true);
+function progress(n){
+  const pct=Math.min(99,Math.max(3,Math.round(n)));
+  byId('fill').style.width=pct+'%';
+  byId('loadtrack').setAttribute('aria-valuenow',pct);
+  byId('note').textContent=pct>=98?'お客様がご来店…':'開店準備中　'+pct+'%';
+}
+window.addEventListener('unhandledrejection',e=>{
+  if(!playable&&!stopped)notice('開店準備でエラーが発生しました。通信を確認してください。');
+});
+async function launch(){
+  if(typeof Engine==='undefined')return notice('ゲームを読み込めませんでした。');
+  const config={"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":7999748,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+  if(!window.DecompressionStream)return notice('ゲームの読み込みに対応した新しいブラウザをお使いください。');
+  const missing=Engine.getMissingFeatures({threads:false});
+  if(missing.length)return notice('このブラウザでは起動できません。'+missing.join(' / '));
+  const engine=new Engine({...config,canvas,canvasResizePolicy:0,focusCanvas:false});
+  clock=setTimeout(()=>notice('読み込みに時間がかかっています。通信を確認してください。'),150000);
+  await engine.startGame({onProgress:(bytes,total)=>{
+    if(total&&!stopped)progress(97*bytes/total+2);
+  },onExit:()=>notice('営業を終了しました。')});
+}
+launch().catch(err=>{console.error(err);notice('開店準備に失敗しました。ブラウザを更新して再度お試しください。')});
+</script>
+</body>
+</html>
