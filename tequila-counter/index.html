@@ -194,6 +194,9 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
 .item output small{font-family:var(--font-body);font-size:13px;margin-left:2px}
 .row{display:grid;grid-template-columns:12px minmax(0,1fr) 44px 30px 44px;gap:8px;align-items:center;min-height:54px;padding:4px 12px 4px 16px}
 .row[hidden]{display:none}
+.row.has-me{grid-template-columns:12px minmax(0,1fr) auto 44px 30px 44px}
+.mechk{display:flex;align-items:center;gap:5px;height:44px;padding:0 2px;font-size:15px;font-weight:700;cursor:pointer}
+.row .mechk input{flex:none;width:22px;height:22px;margin:0;padding:0;accent-color:var(--switch-on)}
 .row .sw{width:12px;height:28px;background:var(--tile)}
 .row input,.trow input{min-width:0;height:44px;padding:0 4px;font-size:16px;border:0;border-radius:0;background:transparent}
 .trow{display:grid;grid-template-columns:12px minmax(0,1fr);gap:8px;align-items:center;min-height:50px;padding:4px 12px 4px 16px;border-top:1px solid var(--hair)}
@@ -226,6 +229,8 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
 .seg button:first-child{border-radius:8px 0 0 8px}
 .seg button:last-child{border-radius:0 8px 8px 0}
 .seg button[aria-checked="true"]{background:var(--tint);color:var(--chrome);font-weight:700}
+.seg[hidden]{display:none}
+.item+.seg{border-top:1px solid var(--hair)}
 .seg+.item{border-top:1px solid var(--hair)}
 </style>
 <dialog id="sheet" aria-labelledby="sheet-title">
@@ -260,7 +265,7 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
   <p class="foot">2種類以上にすると、画面の下に種類の切り替えが出ます。選んでいる種類が、タップで増える種類です。種類を減らすと、最後の種類の名前と杯数は消えます（「1つ戻す」で元に戻せます）。</p>
   <p class="cap" id="rows-cap">名前と杯数</p>
   <div class="group" id="rows"></div>
-  <p class="foot">名前は12文字まで。右の −／+ で杯数を直せます。種類が2つ以上あるときは、選んでいる種類の杯数を直します。名前の書き換えは「1つ戻す」では戻りません。</p>
+  <p class="foot">名前は12文字まで。1人目が自分なら「私」にチェックを付けると、結果で名前を伏せた時に「ワタシ」と出ます。右の −／+ で杯数を直せます。種類が2つ以上あるときは、選んでいる種類の杯数を直します。名前の書き換えは「1つ戻す」では戻りません。</p>
   <p class="cap" id="themes-cap">見た目</p>
   <div class="group">
     <div class="seg" id="themes" role="radiogroup" aria-labelledby="themes-cap">
@@ -293,8 +298,13 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
       <button type="button" class="switch" id="res-parts" role="switch" aria-checked="true" aria-labelledby="parts-label"></button>
     </div>
     <div class="item">
-      <span class="lbl" id="anon-label">名前を伏せる<small>Aさん、Bさん…に置き換えます</small></span>
+      <span class="lbl" id="anon-label">名前を伏せる<small id="anon-sub"></small></span>
       <button type="button" class="switch" id="res-anon" role="switch" aria-checked="false" aria-labelledby="anon-label"></button>
+    </div>
+    <div class="seg" id="res-alias" role="radiogroup" aria-label="伏せる時の名前" hidden>
+      <button type="button" role="radio" data-a="mix" aria-checked="true">まぜる</button>
+      <button type="button" role="radio" data-a="animal" aria-checked="false">動物</button>
+      <button type="button" role="radio" data-a="plant" aria-checked="false">植物</button>
     </div>
   </div>
   <p class="foot" id="res-note" aria-live="polite">設定を切り替えると、文と画像を作り直します。</p>
@@ -725,7 +735,7 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
      people[i].k が種類ごとの杯数、count はその合計。使っていない枠(i>=n)は空 */
   function blank(){ return {id:0,name:'',count:0,k:[0,0,0,0]}; }
   function defaults(){
-    var s={n:4,people:[],types:[{id:1,name:''}],sel:0,seq:2};
+    var s={n:4,people:[],types:[{id:1,name:''}],sel:0,seq:2,me:false};
     for(var i=0;i<MAX;i++){ var p=blank(); if(i<s.n) p.id=s.seq++; s.people.push(p); }
     return s;
   }
@@ -733,7 +743,7 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
   function normalize(raw){
     try{
       if(!raw || typeof raw!=='object' || !Array.isArray(raw.people)) return defaults();
-      var s={n:clampN(raw.n),people:[],types:[],sel:0,seq:1}, used={}, maxId=0, i;
+      var s={n:clampN(raw.n),people:[],types:[],sel:0,seq:1,me:raw.me===true}, used={}, maxId=0, i;
       var takeId=function(v){ var id=cleanId(v); if(!id || used[id]) return 0; used[id]=1; if(id>maxId) maxId=id; return id; };
       var rt=Array.isArray(raw.types)?raw.types.slice(0,TMAX):[];
       if(!rt.length) rt=[''];
@@ -824,7 +834,7 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
   try{ calm=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
 
   function multi(){ return state.types.length>1; }
-  function label(i){ var n=state.people[i].name.trim(); return n || (i+1)+'人目'; }
+  function label(i){ var n=state.people[i].name.trim(); return n || (i===0 && state.me ? '私' : (i+1)+'人目'); }
   function tdefault(t){ return t===0?'テキーラ':'種類'+(t+1); }
   function tlabel(t){ var n=((state.types[t]||{}).name||'').trim(); return n || tdefault(t); }
   function el(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
@@ -991,6 +1001,7 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
       if(e.key==='Enter' && !e.isComposing && e.keyCode!==229){ e.preventDefault(); inp.blur(); }
     });
   }
+  var meBox=null;
   function buildRows(){
     for(var i=0;i<MAX;i++){ (function(i){
       var row=el('div','row'), sw=el('span','sw'), inp=el('input'), minus=el('button','step','−'), out=el('output'), plus=el('button','step','+');
@@ -1003,7 +1014,15 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
       minus.type='button'; plus.type='button'; out.id='count-'+i;
       minus.addEventListener('click',function(){ change(i,-1,true); });
       plus.addEventListener('click',function(){ change(i,1,true); });
-      row.appendChild(sw); row.appendChild(inp); row.appendChild(minus); row.appendChild(out); row.appendChild(plus);
+      row.appendChild(sw); row.appendChild(inp);
+      /* 1人目だけ「私」のチェックが付く。結果で名前を伏せた時に「ワタシ」になる */
+      if(i===0){
+        var lab=el('label','mechk'); meBox=el('input'); meBox.type='checkbox'; meBox.id='me';
+        meBox.setAttribute('aria-label','1人目は私');
+        meBox.addEventListener('change',function(){ state.me=meBox.checked; saveAll(); syncInputs(); refresh(-1,-1); });
+        lab.appendChild(meBox); lab.appendChild(document.createTextNode('私')); row.appendChild(lab); row.classList.add('has-me');
+      }
+      row.appendChild(minus); row.appendChild(out); row.appendChild(plus);
       rowsBox.appendChild(row); rows.push({root:row,inp:inp,minus:minus,out:out,plus:plus});
     })(i); }
   }
@@ -1023,6 +1042,7 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
   /* 入力欄の中身を状態に合わせる（読み込み直後、戻した後、別タブからの更新後）。入力中の欄は触らない */
   function syncInputs(){
     var i, v;
+    meBox.checked=state.me; rows[0].inp.placeholder=state.me?'私の名前':'1人目の名前';
     for(i=0;i<MAX;i++){ v=state.people[i].name; if(rows[i].inp!==document.activeElement && rows[i].inp.value!==v) rows[i].inp.value=v; }
     for(i=0;i<TMAX;i++){ v=(state.types[i]||{}).name||''; if(trows[i].inp!==document.activeElement && trows[i].inp.value!==v) trows[i].inp.value=v; }
   }
@@ -1243,7 +1263,7 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
     if(h.a.k!=='t-' && h.a.k!=='t+'){
       for(t=0;t<prev.types.length;t++) if(prev.types[t].id===selId) prev.sel=t;
     }
-    prev.seq=Math.max(prev.seq,state.seq);
+    prev.seq=Math.max(prev.seq,state.seq); prev.me=state.me;
     state=prev;
     disarm(); saveAll(); rebuild();
   });
@@ -1310,8 +1330,26 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
   /* 自分のサーバーに置いた時だけ、ポストにこのページのURLを付ける（プレビュー枠の中では付けない） */
   try{ inFrame=window.self!==window.top; if(!inFrame && /^https?:$/.test(location.protocol)) SHARE_URL=location.origin+location.pathname; }catch(e){}
   function isOn(btn){ return btn.getAttribute('aria-checked')==='true'; }
-  /* 名前を伏せる時は、タイルの並び順に Aさん、Bさん… */
-  function shownName(i){ return isOn(resAnon) ? String.fromCharCode(65+i)+'さん' : label(i); }
+  /* 名前を伏せる時の仮の名前。人の名前に見えるもの（サクラ、ユリなど）や、からかいに聞こえるものは入れない。
+     並びはページを開くたびに混ぜるので、名前から何人目かは分からない。開いている間は同じ人に同じ名前が付く */
+  function shuffled(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  var ALIAS={
+    animal:shuffled(['ネコ','イヌ','ウサギ','パンダ','コアラ','ペンギン','キリン','ラッコ','リス','ハムスター','アルパカ','カピバラ','ヒツジ','イルカ','フクロウ','ハリネズミ','カワウソ','レッサーパンダ','アザラシ','シマエナガ']),
+    plant:shuffled(['ヒマワリ','チューリップ','タンポポ','アサガオ','サボテン','モミジ','ラベンダー','アジサイ','スズラン','コスモス','クローバー','ツクシ','イチョウ','パンジー','ガジュマル','マリーゴールド','ススキ','ハイビスカス','シロツメクサ','オジギソウ'])
+  }, aliasKind='mix';
+  ALIAS.mix=[]; ALIAS.animal.forEach(function(a,i){ ALIAS.mix.push.apply(ALIAS.mix, Math.random()<.5?[a,ALIAS.plant[i]]:[ALIAS.plant[i],a]); });
+  function kata(v){ return v.normalize('NFKC').replace(/[ぁ-ゖ]/g,function(c){ return String.fromCharCode(c.charCodeAt(0)+96); }); }
+  /* 参加者の本名と同じ仮名は飛ばす（「うさぎ」さんがいるのに別の人が「ウサギ」になると紛らわしい） */
+  function aliasOf(i){
+    var real=[], q; for(q=0;q<state.n;q++) real.push(kata(label(q)));
+    return ALIAS[aliasKind].filter(function(a){ return !real.some(function(r){ return r.indexOf(a)>=0; }); })[i] || String.fromCharCode(65+i)+'さん';
+  }
+  function shownName(i){ return !isOn(resAnon) ? label(i) : (i===0 && state.me ? 'ワタシ' : aliasOf(i)); }
+  function syncAnon(){
+    $('res-alias').hidden=!isOn(resAnon);
+    $('anon-sub').textContent=(state.me?'私は「ワタシ」、ほかの人は':'')+'動物や植物の名前に置き換えます';
+    Array.prototype.forEach.call($('res-alias').children,function(b){ var on=b.dataset.a===aliasKind; b.setAttribute('aria-checked',on?'true':'false'); b.tabIndex=on?0:-1; });
+  }
   function ranking(){
     var order=[], i;
     for(i=0;i<state.n;i++) order.push(i);
@@ -1351,7 +1389,7 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
     $('res-post').href=href;
     resText.style.height='auto'; resText.style.height=Math.max(200,resText.scrollHeight+2)+'px';
   }
-  function fillRes(){ resText.value=resultText(); edited=false; armed=null; resNote.textContent=NOTE; syncRes(); }
+  function fillRes(){ syncAnon(); resText.value=resultText(); edited=false; armed=null; resNote.textContent=NOTE; syncRes(); }
 
   /* ---- 結果の画像（1080px幅のPNG）。画面と同じ色の帯を、杯数の多い順に並べる ---- */
   var imgUrl='', imgBlob=null, imgFile=null, imgJob=0;
@@ -1481,18 +1519,25 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
   $('res-close').addEventListener('click',function(){ try{ res.close(); }catch(e){ res.removeAttribute('open'); } });
   resText.addEventListener('input',function(){ edited=true; armed=null; syncRes(); });
   /* 設定の切り替えは文を作り直す。手で直した文がある時は、黙って消さずに一度止めて知らせる */
-  function setting(btn){
+  function setting(btn,apply){
     btn.addEventListener('click',function(){
       if(edited && armed!==btn){
         armed=btn;
         resNote.textContent='文を手で直しています。切り替えると自動の文に作り直され、直した内容は消えます。よければもう一度押してください。';
         return;
       }
-      btn.setAttribute('aria-checked', isOn(btn)?'false':'true');
+      if(apply) apply(); else btn.setAttribute('aria-checked', isOn(btn)?'false':'true');
       fillRes(); renderImg();
     });
   }
   setting(resParts); setting(resAnon);
+  Array.prototype.forEach.call($('res-alias').children,function(b,i,all){
+    setting(b,function(){ aliasKind=b.dataset.a; });
+    b.addEventListener('keydown',function(e){
+      var d=(e.key==='ArrowRight'||e.key==='ArrowDown')?1:(e.key==='ArrowLeft'||e.key==='ArrowUp')?-1:0;
+      if(d){ e.preventDefault(); var o=all[(i+d+all.length)%all.length]; o.focus(); o.click(); }
+    });
+  });
   function copied(ok){
     clearTimeout(copyTimer);
     if(ok){ resCopy.textContent='コピーしました'; copyTimer=setTimeout(function(){ resCopy.textContent='文をコピー'; },1800); }
