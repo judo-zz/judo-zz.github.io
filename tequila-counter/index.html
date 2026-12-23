@@ -291,7 +291,7 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
     <h2 id="res-title">結果</h2>
     <button type="button" class="done" id="res-close">完了</button>
   </div>
-  <p class="cap">文と画像の設定</p>
+  <p class="cap">画像と文の設定</p>
   <div class="group">
     <div class="item" id="res-parts-item">
       <span class="lbl" id="parts-label">種類ごとの杯数を入れる</span>
@@ -307,7 +307,14 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
       <button type="button" role="radio" data-a="plant" aria-checked="false">植物</button>
     </div>
   </div>
-  <p class="foot" id="res-note" aria-live="polite">設定を切り替えると、文と画像を作り直します。</p>
+  <p class="foot" id="res-note" aria-live="polite">設定を切り替えると、画像と文を作り直します。</p>
+  <p class="cap">結果の画像</p>
+  <div class="group"><img class="res-img" id="res-img" alt="結果の画像。人ごとの杯数を色つきの帯で並べたもの" width="1080" height="1350"></div>
+  <div class="group" id="res-img-actions">
+    <button type="button" class="rowbtn" id="res-share" hidden>画像を共有</button>
+    <button type="button" class="rowbtn" id="res-save">画像を保存</button>
+  </div>
+  <p class="foot" id="res-img-note">画像は長押し（パソコンは右クリック）でも保存できます。「Xにポスト」では画像は付かないので、保存した画像を投稿画面で添付してください。</p>
   <p class="cap">結果の文</p>
   <div class="group"><textarea class="res-text" id="res-text" aria-label="結果の文" spellcheck="false"></textarea></div>
   <p class="foot" id="res-count" aria-live="polite"></p>
@@ -316,13 +323,6 @@ if(localStorage.getItem('tequila-counter-v1-mode')==='dark')document.documentEle
     <a class="rowbtn" id="res-post" href="https://x.com/intent/tweet" target="_blank" rel="noopener">Xにポスト</a>
   </div>
   <p class="foot">文は上の欄で自由に直せます。「Xにポスト」はXの投稿画面を開くだけで、勝手には投稿しません。</p>
-  <p class="cap">結果の画像</p>
-  <div class="group"><img class="res-img" id="res-img" alt="結果の画像。人ごとの杯数を色つきの帯で並べたもの" width="1080" height="1350"></div>
-  <div class="group" id="res-img-actions">
-    <button type="button" class="rowbtn" id="res-share" hidden>画像を共有</button>
-    <button type="button" class="rowbtn" id="res-save">画像を保存</button>
-  </div>
-  <p class="foot" id="res-img-note">画像は長押し（パソコンは右クリック）でも保存できます。「Xにポスト」では画像は付かないので、保存した画像を投稿画面で添付してください。</p>
   <div class="end"></div>
 </dialog>
 
