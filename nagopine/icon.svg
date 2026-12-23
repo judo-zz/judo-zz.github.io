@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 -20 219 219">
+<g transform="rotate(-9 129 88)">
+  <g fill="#ff7614">
+    <circle cx="67" cy="40" r="31"/>
+    <circle cx="191" cy="40" r="31"/>
+    <path d="M42 98C42 47 74 22 129 22C184 22 216 48 216 98C216 146 178 165 129 165C80 165 42 146 42 98Z"/>
+  </g>
+  <g class="eyes">
+    <g fill="#fff">
+      <ellipse cx="107" cy="79" rx="19.7" ry="25.8"/>
+      <ellipse cx="150" cy="79" rx="19.7" ry="25.8"/>
+    </g>
+    <g class="pupils" fill="#201c19">
+      <ellipse cx="110" cy="80" rx="9.5" ry="14"/>
+      <ellipse cx="146" cy="80" rx="9.5" ry="14"/>
+    </g>
+  </g>
+  <path fill="#201c19" d="M118 110C118 104 139 104 139 110C139 115 132 120 128.5 120C125 120 118 115 118 110Z"/>
+  <path d="M106 125Q127 145 151 125" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+</g>
+</svg>

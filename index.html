@@ -1,420 +1,236 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>nagopine</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --bg: #0e0e12;
-      --surface: #16161c;
-      --border: #2a2a36;
-      --text: #e8e8f0;
-      --muted: #7a7a9a;
-      --accent: #c084fc;
-      --accent2: #38bdf8;
-      --accent3: #fb923c;
-      --green: #4ade80;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Noto Sans JP', sans-serif;
-      font-size: 15px;
-      line-height: 1.7;
-      min-height: 100vh;
-    }
-
-    a { color: inherit; text-decoration: none; }
-
-    /* ヘッダー */
-    header {
-      padding: 80px 24px 60px;
-      max-width: 960px;
-      margin: 0 auto;
-    }
-
-    .site-name {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(2rem, 6vw, 3.5rem);
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      margin-bottom: 16px;
-    }
-
-    .site-desc {
-      color: var(--muted);
-      font-size: 14px;
-      max-width: 480px;
-    }
-
-    .site-links {
-      display: flex;
-      gap: 16px;
-      margin-top: 24px;
-      flex-wrap: wrap;
-    }
-
-    .site-links a {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 13px;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 6px 14px;
-      border-radius: 999px;
-      transition: color 0.2s, border-color 0.2s;
-    }
-
-    .site-links a:hover {
-      color: var(--text);
-      border-color: var(--accent);
-    }
-
-    /* セクション */
-    main {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 0 24px 80px;
-    }
-
-    section { margin-bottom: 64px; }
-
-    .section-label {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 24px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    /* カードグリッド */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 16px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      transition: border-color 0.2s, transform 0.2s;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .card:hover {
-      border-color: var(--accent);
-      transform: translateY(-2px);
-    }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-    }
-
-    .card-emoji {
-      font-size: 28px;
-      line-height: 1;
-    }
-
-    .card-status {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 11px;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-    }
-
-    .status-live {
-      background: rgba(74, 222, 128, 0.12);
-      color: var(--green);
-      border: 1px solid rgba(74, 222, 128, 0.25);
-    }
-
-    .status-wip {
-      background: rgba(251, 146, 60, 0.12);
-      color: var(--accent3);
-      border: 1px solid rgba(251, 146, 60, 0.25);
-    }
-
-    .status-tool {
-      background: rgba(56, 189, 248, 0.12);
-      color: var(--accent2);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-    }
-
-    .card-title {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 17px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .card-sub {
-      font-size: 12px;
-      color: var(--accent);
-      font-weight: 700;
-      margin-top: -4px;
-    }
-
-    .card-desc {
-      font-size: 13px;
-      color: var(--muted);
-      flex: 1;
-    }
-
-    .card-tags {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 4px;
-    }
-
-    .tag {
-      font-size: 11px;
-      color: var(--muted);
-      background: rgba(255,255,255,0.04);
-      border: 1px solid var(--border);
-      padding: 2px 8px;
-      border-radius: 4px;
-    }
-
-    .card-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--accent);
-      margin-top: 8px;
-      transition: gap 0.2s;
-    }
-
-    .card-link:hover { gap: 10px; }
-
-    /* note一覧 */
-    .note-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .note-item {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      padding: 16px 20px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      transition: border-color 0.2s;
-    }
-
-    .note-item:hover { border-color: var(--accent2); }
-
-    .note-item-inner { flex: 1; }
-
-    .note-title {
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 2px;
-    }
-
-    .note-meta {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .note-arrow {
-      font-size: 16px;
-      color: var(--muted);
-      flex-shrink: 0;
-    }
-
-    /* フッター */
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 32px 24px;
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    @media (max-width: 600px) {
-      header { padding: 48px 20px 40px; }
-      main { padding: 0 20px 60px; }
-      .grid { grid-template-columns: 1fr; }
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff4df">
+  <title>nagopine｜ジュドー・ロウのゲームとツール</title>
+  <meta name="description" content="だいたいコンカフェのせい｜テキーラじゃんけん、おじさんポイポイ！、テキーラカウンターなど、ジュドー・ロウがつくったゲームやツール、架空のお店を集めました。">
+  <link rel="canonical" href="https://nagopine.net/">
+  <meta property="og:title" content="nagopine｜だいたいコンカフェのせい">
+  <meta property="og:description" content="ジュドー・ロウがつくったゲーム、謎解き、ツール。">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:url" content="https://nagopine.net/">
+  <meta property="og:image" content="https://nagopine.net/nagopine/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="グラスを掲げるオレンジのくまと、nagopineのロゴ">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="/nagopine/icon.svg">
+  <link rel="apple-touch-icon" href="/nagopine/apple-touch-icon.png">
+  <link rel="preload" href="/nagopine/display.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/nagopine/round.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/nagopine/home.css">
+  <script src="/nagopine/home.js" defer></script>
 </head>
-<body>
-
-<header>
-  <div class="site-name">nagopine</div>
-  <p class="site-desc">ゲーム、ツール、フィクションサイトをつくっています。</p>
-  <nav class="site-links">
-    <a href="https://note.com/nagopine_zz" target="_blank">note</a>
-  </nav>
-</header>
-
-<main>
-
-  <section>
-    <div class="section-label">Games &amp; Interactive</div>
-    <div class="grid">
-
-      <div class="card">
-        <div class="card-top">
-          <span class="card-emoji" aria-hidden="true">🥂</span>
-          <span class="card-status status-live">LIVE</span>
-        </div>
-        <div class="card-title">テキーラじゃんけん</div>
-        <div class="card-sub">試作版・フリープレイ限定</div>
-        <p class="card-desc">あいこで乾杯！ 3人のお客さんの手のクセを読んで勝負。もう1本いく？ それとも会計？</p>
-        <a class="card-link" href="https://nagopine.net/tequila-janken/" target="_blank" rel="noopener" aria-label="テキーラじゃんけんをプレイする（新しいタブ）">プレイする →</a>
-      </div>
-
-      <div class="card">
-        <div class="card-top">
-          <span class="card-emoji">🎭</span>
-          <span class="card-status status-live">LIVE</span>
-        </div>
-        <div class="card-title">コンカフェウォーズ</div>
-        <div class="card-sub">コンカフェ接客用訓練シミュレーター</div>
-        <p class="card-desc">AIキャストとリアルタイムチャットで対話するビジュアルノベルゲーム。空気を読みながら接客の修羅場を生き残れ。</p>
-        <a class="card-link" href="https://concafe-mental-wars.fly.dev/" target="_blank">プレイする →</a>
-      </div>
-
-      <div class="card">
-        <div class="card-top">
-          <span class="card-emoji">🍸</span>
-          <span class="card-status status-live">LIVE</span>
-        </div>
-        <div class="card-title">テキーラから逃げろ！</div>
-        <div class="card-sub">tequila-escape</div>
-        <p class="card-desc">コンカフェで突然始まった乾杯タイムを、飲みすぎず・疑われすぎず・空気を守りながら10ターン生き残るコマンド選択型ゲーム。</p>
-        <a class="card-link" href="/tequila-escape/" target="_blank">プレイする →</a>
-      </div>
-
-      <div class="card">
-        <div class="card-top">
-          <span class="card-emoji">👴</span>
-          <span class="card-status status-wip">WIP</span>
-        </div>
-        <div class="card-title">逆コンカフェ★おじさん伝説</div>
-        <div class="card-sub">concafe-ojisan</div>
-        <p class="card-desc">今度はおじさん側。14日間の通い記録でキャストを攻略する長期戦ゲーム。でび・まりん・やぴの3キャスト対応。</p>
-      </div>
-
-      <div class="card">
-        <div class="card-top">
-          <span class="card-emoji">🧩</span>
-          <span class="card-status status-live">LIVE</span>
-        </div>
-        <div class="card-title">おじさんポイポイ！</div>
-        <div class="card-sub">コンカフェのおじさん客をポイポイ仕分ける落ちものパズル</div>
-        <p class="card-desc">コンカフェの常連視点を起点にしたブラウザ落ちものパズル。</p>
-        <a class="card-link" href="/ojisan-poipoi/" target="_blank">プレイする →</a>
-      </div>
-
+<body id="top">
+  <svg class="symbols" aria-hidden="true" width="0" height="0">
+    <defs>
+      <symbol id="ico-arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5.8 5H19v13.2"/></symbol>
+      <symbol id="ico-plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+      <symbol id="ico-up" viewBox="0 0 24 24"><path d="M12 21V3M4 11l8-8 8 8"/></symbol>
+      <symbol id="ico-close" viewBox="0 0 24 24"><path d="M4.5 4.5l15 15m0-15-15 15"/></symbol>
+    </defs>
+  </svg>
+  <a class="skip" href="#works">作品へ移動</a>
+  <header class="mast wrap">
+    <nav aria-label="メイン">
+      <a href="#about">このサイトについて</a>
+      <a href="https://note.com/nagopine_zz" target="_blank" rel="noopener" aria-label="noteを開く（新しいタブ）">note <svg class="ico" width="22" height="22" aria-hidden="true"><use href="#ico-arrow"/></svg></a>
+    </nav>
+    <div class="brand">
+      <button class="kanpai" type="button" aria-label="くまと乾杯する" disabled>
+        <svg viewBox="0 0 238 218" aria-hidden="true">
+          <g transform="translate(9 8)">
+            <path fill="#ff7614" d="M64 168Q67 127 129 125Q198 122 199 168Q211 201 128 201T64 168Z"/>
+            <g class="bear-head"><g transform="rotate(-9 129 88)">
+              <g fill="#ff7614">
+                <circle cx="67" cy="40" r="31"/>
+                <circle cx="191" cy="40" r="31"/>
+                <path d="M42 98C42 47 74 22 129 22C184 22 216 48 216 98C216 146 178 165 129 165C80 165 42 146 42 98Z"/>
+              </g>
+              <path class="sleepy" d="M95 81Q107 70 119 81M138 81Q150 70 162 81" fill="none" stroke="#201c19" stroke-width="6" stroke-linecap="round"/>
+              <g class="eyes">
+                <g fill="#fff">
+                  <ellipse cx="107" cy="79" rx="19.7" ry="25.8"/>
+                  <ellipse cx="150" cy="79" rx="19.7" ry="25.8"/>
+                </g>
+                <g class="pupils" fill="#201c19">
+                  <ellipse cx="110" cy="80" rx="9.5" ry="14"/>
+                  <ellipse cx="146" cy="80" rx="9.5" ry="14"/>
+                </g>
+              </g>
+              <path fill="#201c19" d="M118 110C118 104 139 104 139 110C139 115 132 120 128.5 120C125 120 118 115 118 110Z"/>
+              <path d="M106 125Q127 145 151 125" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+            </g></g>
+            <path d="M165 176Q163 159 183 151Q205 144 211 164Q217 187 191 194Q169 198 165 176Z" fill="#ff7614" stroke="#fff4df" stroke-width="5"/>
+            <g class="toast-arm">
+              <path d="M71 181C58 180 23 173 23 155C23 144 33 137 46 139L81 149C104 156 97 184 71 181Z" fill="#ff7614" stroke="#fff4df" stroke-width="9"/>
+              <g class="flute">
+                <g class="clink" fill="none" stroke="#ff7614" stroke-linecap="round" stroke-width="6">
+                  <path d="M9 65L-3 62M17 54L9 44M32 50L34 38"/>
+                </g>
+                <path d="M20 72H55C59 105 57 127 37.5 127S16 105 20 72Z" fill="#fff" stroke="#35261a" stroke-width="3.8" stroke-linejoin="round"/>
+                <path fill="#ffbc22" d="M24 87H51Q54 122 37.5 122T24 87Z"/>
+                <path d="M37.5 127V192M25 194Q37.5 190 50 194" fill="none" stroke="#35261a" stroke-width="4" stroke-linecap="round"/>
+                <g class="bubbles" fill="#fff">
+                  <circle cx="33" cy="97" r="3"/><circle cx="42" cy="105" r="2.5"/><circle cx="35" cy="114" r="2"/>
+                </g>
+              </g>
+              <path d="M71 181C58 180 23 173 23 155C23 144 33 137 46 139L81 149C104 156 97 184 71 181Z" fill="#ff7614"/>
+            </g>
+          </g>
+        </svg>
+      </button>
+      <h1>
+        <span class="sr-only">nagopine</span>
+        <svg viewBox="0 0 1125 202" aria-hidden="true">
+          <g id="letters">
+            <g fill="currentColor" fill-rule="evenodd">
+              <path id="letter-n" d="M0 38H49V54C58 42 71 35 94 35C123 35 140 53 140 84V156H89V97C89 83 84 76 71 76C58 76 51 85 51 100V156H0Z"/>
+              <path transform="translate(146)" d="M100 38H149V156H100V143C91 154 78 159 60 159C25 159 0 134 0 97C0 61 25 35 61 35C79 35 92 41 100 52ZM76 74C61 74 51 84 51 97C51 111 61 120 76 120C91 120 101 111 101 97C101 84 91 74 76 74Z"/>
+              <path transform="translate(301)" d="M100 38H150V141C150 184 119 202 72 202C33 202 10 190 2 166L49 158C54 165 62 169 74 169C91 169 99 161 99 146V138C91 147 77 152 60 152C24 152 0 128 0 94C0 60 25 35 60 35C79 35 93 41 100 52ZM76 72C61 72 51 81 51 94C51 107 61 116 76 116C91 116 101 107 101 94C101 81 91 72 76 72Z"/>
+              <path transform="translate(457)" d="M75 35C120 35 150 60 150 97S120 159 75 159S0 134 0 97S30 35 75 35ZM75 73C61 73 51 83 51 97S61 121 75 121S99 111 99 97S89 73 75 73Z"/>
+              <path transform="translate(614)" d="M0 38H49V52C57 41 71 35 89 35C124 35 149 60 149 97C149 134 124 159 88 159C71 159 58 154 51 145V199H0ZM73 74C58 74 48 84 48 97C48 111 58 120 73 120C88 120 98 111 98 97C98 84 88 74 73 74Z"/>
+              <path d="M770 54H821V156H770Z"/>
+              <use href="#letter-n" x="830"/>
+              <path transform="translate(976)" d="M50 109C54 122 64 127 79 127C91 127 99 123 105 117L146 127C134 149 109 159 76 159C29 159 0 135 0 97C0 60 30 35 75 35C121 35 149 60 149 100L149 109ZM50 84H100C98 72 89 66 75 66C62 66 53 72 50 84Z"/>
+            </g>
+          </g>
+          <ellipse fill="#ff7216" cx="795.5" cy="23" rx="28" ry="23"/>
+        </svg>
+      </h1>
     </div>
-  </section>
-
-  <section>
-    <div class="section-label">Fiction &amp; ARG</div>
-    <div class="grid">
-
-      <div class="card">
-        <div class="card-top">
-          <span class="card-emoji">🐉</span>
-          <span class="card-status status-live">LIVE</span>
-        </div>
-        <div class="card-title">CYBER CHINA ✦ 蟠龍閣</div>
-        <div class="card-sub">banryukaku</div>
-        <p class="card-desc">架空のネオ・オリエンタル コンカフェサイト。ただのHPを調べていたはずが、龍牌会の秘密に深く引き込まれていく謎解きARG。</p>
-        <a class="card-link" href="https://banryukaku.com/" target="_blank">サイトへ →</a>
+    <p class="tagline">だいたいコンカフェのせい</p>
+  </header>
+  <main class="wrap">
+    <section id="works" aria-label="つくったもの" tabindex="-1">
+      <ul class="tiles" role="list">
+        <li class="item janken">
+          <a class="work" aria-describedby="desc-janken" href="https://nagopine.net/tequila-janken/" target="_blank" rel="noopener" aria-label="テキーラじゃんけん（試作版・フリープレイ限定）を開く（新しいタブ）">
+            <span class="headline" aria-hidden="true"><b>テキーラ</b><b>じゃんけん</b></span>
+            <span class="kicker" aria-hidden="true">試作版<span>・フリープレイ限定</span></span>
+            <span class="summary" id="desc-janken">お客さんの手を読んで、ボトルを狙おう。</span>
+            <span class="sr-only" aria-hidden="true">
+              <span class="name">テキーラじゃんけん</span>
+              <span class="lead">あいこで乾杯。もう1本いく？ それとも会計？</span>
+              <span class="detail-text">3人のお客さんの手のクセを読んで、今夜の最高売上を狙うじゃんけんゲーム。試作版はフリープレイ限定です。</span>
+            </span>
+            <svg class="ico jump" width="22" height="22" aria-hidden="true"><use href="#ico-arrow"/></svg>
+          </a>
+        </li>
+        <li class="item escape">
+          <a class="work" aria-describedby="desc-escape" href="/tequila-escape/" target="_blank" rel="noopener" aria-label="テキーラから逃げろ！を開く（新しいタブ）">
+            <span class="headline" aria-hidden="true"><b>テキーラ</b><b>から<em>逃げろ！</em></b></span>
+            <span class="summary" id="desc-escape">飲むか、ごまかすか。10ターンの心理戦。</span>
+            <span class="sr-only" aria-hidden="true">
+              <span class="name">テキーラから逃げろ！</span>
+              <span class="lead">乾杯したい。でも、飲みすぎたくない。</span>
+              <span class="detail-text">みるくと10ターンの読み合いに挑むカードモードと、みんなで遊べるパーティーモード。</span>
+            </span>
+            <svg class="ico jump" width="22" height="22" aria-hidden="true"><use href="#ico-arrow"/></svg>
+          </a>
+        </li>
+        <li class="item counter">
+          <a class="work" aria-describedby="desc-counter" href="https://nagopine.net/tequila-counter/" target="_blank" rel="noopener" aria-label="テキーラカウンターを開く（新しいタブ）">
+            <span class="headline" aria-hidden="true"><b>テキーラ</b><b><em>カウンター</em></b></span>
+            <span class="summary" id="desc-counter">名前をタップして、飲んだ杯数を記録。</span>
+            <span class="sr-only" aria-hidden="true">
+              <span class="name">テキーラカウンター</span>
+              <span class="lead">あれ、何杯目だっけ？</span>
+              <span class="detail-text">名前をタップして、一人ずつの杯数を「正」の字で記録。2〜10人、ショットは4種類まで。結果を画像で保存できます。</span>
+            </span>
+            <svg class="ico jump" width="22" height="22" aria-hidden="true"><use href="#ico-arrow"/></svg>
+          </a>
+        </li>
+        <li class="item poipoi">
+          <a class="work" aria-describedby="desc-poipoi" href="/ojisan-poipoi/" target="_blank" rel="noopener" aria-label="おじさんポイポイ！を開く（新しいタブ）">
+            <span class="headline" aria-hidden="true"><b>おじさん</b><b><em>ポイポイ！</em></b></span>
+            <span class="summary" id="desc-poipoi">おじさんを3人そろえて進化させるパズル。</span>
+            <span class="sr-only" aria-hidden="true">
+              <span class="name">おじさんポイポイ！</span>
+              <span class="lead">常連のおじさん、どこに置く？</span>
+              <span class="detail-text">コンカフェにやってくるおじさんたちを、ポイポイ仕分ける落ちものパズル。</span>
+            </span>
+            <svg class="ico jump" width="22" height="22" aria-hidden="true"><use href="#ico-arrow"/></svg>
+          </a>
+        </li>
+        <li class="item dragon">
+          <a class="work" aria-describedby="desc-dragon" href="https://banryukaku.com/" target="_blank" rel="noopener" aria-label="CYBER CHINA ✦ 蟠龍閣を開く（新しいタブ）">
+            <span class="headline" aria-hidden="true"><b>蟠龍閣</b><small>CYBER CHINA</small></span>
+            <span class="summary" id="desc-dragon">架空のコンカフェで龍牌会の秘密を追う。</span>
+            <span class="sr-only" aria-hidden="true">
+              <span class="name">CYBER CHINA ✦ 蟠龍閣</span>
+              <span class="lead">秋葉原の地下に、龍の宮廷があります。</span>
+              <span class="detail-text">架空のネオチャイナ系コンカフェのサイトに隠された、龍牌会の秘密を追う謎解きARG。</span>
+            </span>
+            <svg class="ico jump" width="22" height="22" aria-hidden="true"><use href="#ico-arrow"/></svg>
+          </a>
+        </li>
+        <li class="item ojisan">
+          <button class="work" aria-describedby="desc-ojisan" type="button" aria-haspopup="dialog" aria-controls="detail" aria-label="逆コンカフェ★おじさん伝説（制作中）の詳細を見る">
+            <span class="kicker" aria-hidden="true">制作中</span>
+            <span class="headline" aria-hidden="true"><b><em>逆</em>コンカフェ<span>★</span></b><b>おじさん伝説</b></span>
+            <span class="summary" id="desc-ojisan">推しとの距離を縮める、常連の14日間。</span>
+            <span class="sr-only" aria-hidden="true">
+              <span class="name">逆コンカフェ★おじさん伝説</span>
+              <span class="lead">今度は、おじさんの番です。</span>
+              <span class="detail-text">14日間、コンカフェに通うおじさんになって、推しとの距離を縮めるゲーム。登場するキャストは、でび・まりん・やぴの3人。</span>
+            </span>
+            <svg class="ico jump" width="22" height="22" aria-hidden="true"><use href="#ico-plus"/></svg>
+          </button>
+        </li>
+        <li class="item wars">
+          <a class="work" aria-describedby="desc-wars" href="https://concafe-mental-wars.fly.dev/" target="_blank" rel="noopener" aria-label="コンカフェウォーズを開く（新しいタブ）">
+            <span class="headline" aria-hidden="true"><b>コンカフェ</b><b><em>ウォーズ</em></b></span>
+            <span class="summary" id="desc-wars">AIキャストとの会話で修羅場をしのげ。</span>
+            <span class="sr-only" aria-hidden="true">
+              <span class="name">コンカフェウォーズ</span>
+              <span class="lead">そのひと言で、空気が変わる。</span>
+              <span class="detail-text">AIキャストとのリアルタイムチャットで接客の修羅場をくぐり抜ける、ビジュアルノベルゲーム。</span>
+            </span>
+            <svg class="ico jump" width="22" height="22" aria-hidden="true"><use href="#ico-arrow"/></svg>
+          </a>
+        </li>
+        <li class="item quiz">
+          <button class="work" aria-describedby="desc-quiz" type="button" aria-haspopup="dialog" aria-controls="detail" aria-label="パネル画像当てクイズ（イベント用）の詳細を見る">
+            <span class="kicker" aria-hidden="true">イベント用</span>
+            <span class="headline" aria-hidden="true"><b>パネル画像</b><b><em>当て</em>クイズ</b></span>
+            <span class="summary" id="desc-quiz">パネルをめくって、隠れた絵を当てよう。</span>
+            <span class="sr-only" aria-hidden="true">
+              <span class="name">パネル画像当てクイズ</span>
+              <span class="lead">何枚目でわかる？</span>
+              <span class="detail-text">少しずつ見えてくる画像の正体を当てるクイズ。司会者の操作画面と会場の出題画面を分けて使う、オフラインのデスクトップアプリです。</span>
+            </span>
+            <svg class="ico jump" width="22" height="22" aria-hidden="true"><use href="#ico-plus"/></svg>
+          </button>
+        </li>
+      </ul>
+    </section>
+    <section id="about" aria-labelledby="hello">
+      <div>
+        <h2 id="hello">ジュドー・ロウ</h2>
+        <p>コンカフェのゲームや架空のお店、<wbr>イベントで使う道具をつくっています。</p>
       </div>
-
+      <a class="to-note" href="https://note.com/nagopine_zz" target="_blank" rel="noopener">noteを読む <svg class="ico" width="22" height="22" aria-hidden="true"><use href="#ico-arrow"/></svg></a>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap base">
+      <a class="bottom-name" href="#top" aria-label="nagopine トップへ"><svg viewBox="0 0 1125 202" aria-hidden="true"><use href="#letters"/><ellipse fill="currentColor" cx="795.5" cy="23" rx="28" ry="23"/></svg></a>
+      <small>©nagopine_zz</small>
+      <a class="to-top" href="#top">トップへ戻る <svg class="ico" width="22" height="22" aria-hidden="true"><use href="#ico-up"/></svg></a>
     </div>
-  </section>
-
-  <section>
-    <div class="section-label">Tools &amp; Apps</div>
-    <div class="grid">
-
-      <div class="card">
-        <div class="card-top">
-          <span class="card-emoji" aria-hidden="true">🥃</span>
-          <span class="card-status status-tool">TOOL</span>
-        </div>
-        <div class="card-title">テキーラカウンター</div>
-        <div class="card-sub">2〜10人対応・ショットは4種類まで</div>
-        <p class="card-desc">名前をタップして、一人ずつの杯数を「正」の字で記録。集計結果は画像で保存できます。</p>
-        <a class="card-link" href="https://nagopine.net/tequila-counter/" target="_blank" rel="noopener" aria-label="テキーラカウンターを開く（新しいタブ）">カウンターを開く →</a>
-      </div>
-
-      <div class="card">
-        <div class="card-top">
-          <span class="card-emoji">🎡</span>
-          <span class="card-status status-tool">TOOL</span>
-        </div>
-        <div class="card-title">番組ルーレット</div>
-        <div class="card-sub">bangumiapp</div>
-        <p class="card-desc">オペレーター側で操作できるルーレットホイールアプリ。イベント演出用。</p>
-      </div>
-
-      <div class="card">
-        <div class="card-top">
-          <span class="card-emoji">🎴</span>
-          <span class="card-status status-tool">TOOL</span>
-        </div>
-        <div class="card-title">パネル画像当てクイズ</div>
-        <div class="card-sub">panel_quiz_app</div>
-        <p class="card-desc">2画面対応のオフラインクイズアプリ。管理者ウィンドウと観客ウィンドウを分けて運用できるイベント向けデスクトップアプリ。</p>
-      </div>
-
+  </footer>
+  <dialog id="detail" aria-labelledby="detail-title">
+    <div class="paper">
+      <button type="button" aria-label="閉じる" autofocus><svg class="ico" width="22" height="22" aria-hidden="true"><use href="#ico-close"/></svg></button>
+      <span class="status"></span>
+      <h2 id="detail-title"></h2>
+      <p class="lead"></p>
+      <p class="detail-text"></p>
     </div>
-  </section>
-
-  <section>
-    <div class="section-label">Note</div>
-    <div class="note-list">
-      <a class="note-item" href="https://note.com/nagopine_zz" target="_blank">
-        <div class="note-item-inner">
-          <div class="note-title">note.com で書いています</div>
-          <div class="note-meta">ゲーム制作・ARG・イベントの記録など</div>
-        </div>
-        <span class="note-arrow">→</span>
-      </a>
-    </div>
-  </section>
-
-</main>
-
-<footer>
-  © nagopine
-</footer>
-
+  </dialog>
 </body>
 </html>
